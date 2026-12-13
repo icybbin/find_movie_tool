@@ -931,10 +931,10 @@ if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
 
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
-document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 24.3 MB，首次載入需時）…</div>';
+document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料，首次載入需時少少…</div>';
 /* cache:'no-cache'：每次向伺服器驗證版本，有新版即用新版，冇變就用返快取，
  * 唔使再加 ?v= 或者強制重新整理先見到更新（GitHub Pages 預設快取 10 分鐘）。 */
-fetch('movies.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
+fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
   MOVIES=data;
   /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
    * 或者 {"片名 (年份)":"https://…"}，片名可用主片名／英文名／中港台譯名。
