@@ -858,7 +858,7 @@ function renderCards(){
       <div class="card-body">
         <div class="meta">${metaChips(m)}</div>
         <p class="desc">${m.desc}</p>
-        <div class="why"><b>點解啱你今晚</b>${buildWhy(m,true)}</div>
+        <div class="why"><b>點解啱你今晚</b>${i===5&&m.rating!=null&&m.rating>=7.5&&(m.votes||0)<5000?`驚喜之選：得 ${m.votes.toLocaleString("en-US")} 人評分，但有 ${m.rating.toFixed(1)} 分，係冷門好片。`:``}${buildWhy(m,true)}</div>
         <div class="card-foot">
           <button class="btn" onclick="openDetail(${m.id},true)">睇詳情</button>
           <button class="btn ${saved.has(m.id)?'saved':'primary'}" onclick="toggleSave(${m.id},this)">${saved.has(m.id)?'✓ 已加入清單':'加入今晚清單'}</button>
