@@ -793,6 +793,7 @@ function buildWhy(m,fromRec){
 function displayTitle(m){
   const regions=splitVals(m.region);
   const isCoProduction=regions.length>=2 && regions.some(r=>['中國','香港','台灣'].includes(r));
+  if(regions.includes('香港') && m.t_hk && /[\u4e00-\u9fff]/.test(m.t_hk))return m.t_hk; /* 香港電影（包括合拍）標題用港譯 */
   if(isCoProduction && m.t_cn && ((m.t_hk && m.t_hk!==m.t_cn) || (m.t_tw && m.t_tw!==m.t_cn))){
     if(!/[\u4e00-\u9fff]/.test(m.title))return m.title;
     if(m.en && !/[\u4e00-\u9fff]/.test(m.en))return m.en;
