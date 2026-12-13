@@ -741,7 +741,14 @@ function getRecommendations(){
   const fresh=pool.filter(m=>!shownIds.has(m.id));
   if(fresh.length>=6)pool=fresh;
   else if(pool.length>6){ shownIds.clear(); poolReset=true; }
-  const top=pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.m);
+  const ranked=pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s);
+  const top=ranked.slice(0,5).map(x=>x.m);
+  /* 驚喜之選（第 6 部）：評分人數少但評分高嘅冷門好片——票數 <5,000、評分 >=7.5，
+   * 喺符合篩選嘅片入面按原計分加評分加權揀最高分嗰部；冇呢類片就用返第 6 名。 */
+  const topIds=new Set(top.map(m=>m.id));
+  const surprise=ranked.filter(x=>!topIds.has(x.m.id) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)<5000)
+    .sort((a,b)=>(b.s+(b.m.rating-7.5)*20)-(a.s+(a.m.rating-7.5)*20))[0];
+  top.push(surprise?surprise.m:ranked[5].m);
   top.forEach(m=>shownIds.add(m.id));
   return top;
 }
