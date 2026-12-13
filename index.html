@@ -133,7 +133,11 @@
     .panel .hint{display:none}
     .mood-btn{padding:8px 10px}
     .panel h3{margin:14px 0 8px}
+    .adv{display:none}
+    .panel.open .adv{display:block}
+    .adv-toggle{display:block;width:100%;margin-top:14px}
   }
+  .adv-toggle{display:none}
   @media(max-width:520px){.lib-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr 1fr}}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -191,6 +195,8 @@
         <button class="chip" data-time="999" aria-pressed="false">幾長都得</button>
       </div>
 
+      <button class="ghost adv-toggle" id="advToggle" type="button">更多篩選（燒腦程度／同伴／類別／地區／語言）▾</button>
+      <div class="adv">
       <div id="brainSection">
       <h3>輕鬆 ↔ 燒腦</h3>
       <input type="range" id="brainRange" min="0" max="100" value="30" aria-label="輕鬆到燒腦程度">
@@ -316,6 +322,7 @@
       </div>
       <p class="hint">同性題材標籤來自維基百科清單同豆瓣「同性」類別，Cult 片標籤按多個 Cult 片來源交叉對上片庫，兩者都唔係按類別或評分估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；風格怪誕、獵奇、惡趣味、黑色幽默、低成本 B 級片、挑戰常規；不等於爛片，亦唔一定係恐怖片。</p>
 
+      </div>
       <button class="cta" id="recommendBtn">✦ 幫我揀 6 部</button>
       <button class="ghost" id="shuffleBtn">換一批 · 唔啱可以一直換</button>
       <p class="hint" style="margin-top:12px">「換一批」可以一直按，每次都係 6 部之前未推過嘅片，唔會重複；推完呢個組合全部片先會由頭再推。小貼士：如果結果太少，試吓放寬時間或者唔揀類別。</p>
@@ -915,7 +922,8 @@ window.openDetail=function(id,fromRec){
   document.getElementById('detailDialog').showModal();
 };
 document.getElementById('closeDialog').onclick=()=>document.getElementById('detailDialog').close();
-document.getElementById('recommendBtn').onclick=()=>{if(!MOVIES.length)return;state.seed++;renderCards();showToast('已按你嘅心情重新配對 6 部');document.getElementById('resultTitle').scrollIntoView({behavior:'smooth',block:'start'});};
+document.getElementById('advToggle').addEventListener('click',function(){var p=this.closest('.panel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'收起篩選 ▴':'更多篩選（燒腦程度／同伴／類別／地區／語言）▾'});
+  document.getElementById('recommendBtn').onclick=()=>{if(!MOVIES.length)return;state.seed++;renderCards();showToast('已按你嘅心情重新配對 6 部');document.getElementById('resultTitle').scrollIntoView({behavior:'smooth',block:'start'});};
 function doShuffle(){ if(!MOVIES.length)return; state.seed+=3; renderCards(); showToast(poolReset?'呢個組合已經推完一圈，由頭再推一次':'換咗一批俾你，之前推過嘅唔會再出現'); }
 document.getElementById('shuffleBtn').onclick=doShuffle;
 const shuffleBtn2=document.getElementById('shuffleBtn2');
