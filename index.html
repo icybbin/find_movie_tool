@@ -934,7 +934,7 @@ if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
 document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料，首次載入需時少少…</div>';
 /* cache:'no-cache'：每次向伺服器驗證版本，有新版即用新版，冇變就用返快取，
  * 唔使再加 ?v= 或者強制重新整理先見到更新（GitHub Pages 預設快取 10 分鐘）。 */
-fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
+(function loadMovies(n){return fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).catch(e=>{if(n<3)return new Promise(res=>setTimeout(res,1500*n)).then(()=>loadMovies(n+1));throw e;});})(1).then(data=>{
   MOVIES=data;
   /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
    * 或者 {"片名 (年份)":"https://…"}，片名可用主片名／英文名／中港台譯名。
@@ -962,7 +962,7 @@ fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return 
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   renderCards();renderLib();
 }).catch(err=>{
-  document.getElementById('cards').innerHTML='<div class="empty">載入唔到 movies.json（'+err.message+'）。請用本機伺服器開啟，例如喺呢個資料夾跑 <code>python3 -m http.server</code> 再開 http://localhost:8000 ，或者上載到 GitHub Pages 後再開。直接雙擊用 file:// 開啟時瀏覽器會阻擋讀取 movies.json。</div>';
+  document.getElementById('cards').innerHTML='<div class="empty">片庫載入失敗（網絡唔穩陣）。<br><button class="chip chip-accent" style="margin-top:10px" onclick="location.reload()">再試一次</button></div>';
 });
 </script>
 
