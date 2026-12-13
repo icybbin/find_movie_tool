@@ -122,11 +122,17 @@
   .dialog-body h3{font-family:"Noto Serif TC",serif;font-size:24px;margin:0 0 6px;line-height:1.2}
   .close{float:right;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:18px}
   @media(max-width:1200px){
-    .hero{grid-template-columns:1fr}
-    .layout{grid-template-columns:1fr}
-    .cards{grid-template-columns:1fr}
-    .lib-grid{grid-template-columns:1fr 1fr}
+    .hero{grid-template-columns:1fr;padding:14px 0 4px;gap:10px}
+    .hero h1{font-size:44px}
+    .stats{gap:8px}
+    .layout{grid-template-columns:1fr;margin-top:12px}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .lib-grid{grid-template-columns:repeat(3,1fr)}
     .top-meta{display:none}
+    .panel{padding:14px}
+    .panel .hint{display:none}
+    .mood-btn{padding:8px 10px}
+    .panel h3{margin:14px 0 8px}
   }
   @media(max-width:520px){.lib-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr 1fr}}
 </style>
