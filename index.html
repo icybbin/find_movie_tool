@@ -746,8 +746,10 @@ function getRecommendations(){
   /* 驚喜之選（第 6 部）：評分人數少但評分高嘅冷門好片——票數 <5,000、評分 >=7.5，
    * 喺符合篩選嘅片入面按原計分加評分加權揀最高分嗰部；冇呢類片就用返第 6 名。 */
   const topIds=new Set(top.map(m=>m.id));
-  const surprise=ranked.filter(x=>!topIds.has(x.m.id) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)<5000)
-    .sort((a,b)=>(b.s+(b.m.rating-7.5)*20)-(a.s+(a.m.rating-7.5)*20))[0];
+  const shrink=m=>{const v=m.votes||0;return 7.0+(m.rating-7.0)*(v/(v+1000));}; /* 票愈少，高分愈打折，免得 1,000 人 10 分霸住驚喜位 */
+  const surprisePool=ranked.filter(x=>!topIds.has(x.m.id) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)>=300 && (x.m.votes||0)<5000)
+    .sort((a,b)=>(b.s+(shrink(b.m)-7.5)*10)-(a.s+(shrink(a.m)-7.5)*10)).slice(0,20);
+  const surprise=surprisePool.length?surprisePool[Math.floor(Math.random()*surprisePool.length)]:null;
   top.push(surprise?surprise.m:ranked[5].m);
   top.forEach(m=>shownIds.add(m.id));
   return top;
