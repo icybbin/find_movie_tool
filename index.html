@@ -703,7 +703,7 @@ function scoreMovie(m){
   if(m.moods.includes(state.mood))s+=50;
   if(state.mood==="any")s+=20;
   if(m.with.includes(state.with))s+=18;
-  if(state.mood!=='cry')s+= 22 - Math.abs(m.brain-state.brain)*0.22; /* 想喊一場唔計燒腦接近度（中性，唔加唔減），滑桿同時隱藏 */
+  if(state.mood!=='cry')s+= 60 - Math.abs(m.brain-state.brain)*0.6; /* 燒腦接近度權重加大：滑桿拉到全程燒腦時，50 分片同 90 分片差 24 分，唔會再俾評分／隨機蓋過 */ /* 想喊一場唔計燒腦接近度（中性，唔加唔減），滑桿同時隱藏 */
   if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
   if(m.rating!=null)s+= (m.rating-6.5)*4;
   /* 音樂會／演奏會／棟篤笑／歌舞舞台等唔算嚴格意義電影，推薦時排後啲
@@ -730,6 +730,12 @@ function getRecommendations(){
   if(state.genres.size>0){
     const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
     if(filtered.length>=6)pool=filtered;
+  }
+  /* 滑桿去到極端時先篩走唔啱程度嘅片：全程燒腦只推燒腦指數 65+，完全放空只推 40 以下（唔夠 6 部就唔篩） */
+  if(state.mood!=='cry' && state.brain>=80){
+    const f=pool.filter(m=>m.brain>=65); if(f.length>=6)pool=f;
+  } else if(state.mood!=='cry' && state.brain<=20){
+    const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
   }
   if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
   const fresh=pool.filter(m=>!shownIds.has(m.id));
