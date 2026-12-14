@@ -10,9 +10,11 @@
 <meta property="og:title" content="找片推薦工具 — 今晚睇咩好？"/>
 <meta property="og:description" content="按心情、時間同類別，喺 57,488 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:type" content="website"/>
+<meta property="og:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="找片推薦工具 — 今晚睇咩好？"/>
 <meta name="twitter:description" content="按心情、時間同類別，喺 57,488 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="twitter:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -185,7 +187,7 @@
     </div>
     <div class="hero-stats">
       <div class="stat"><b id="statCount">57,488</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
-      <div class="stat"><b>20</b><span>個電影類別</span></div>
+      <div class="stat"><b>19</b><span>個電影類別</span></div>
       <div class="stat"><b>6</b><span>部今晚推薦</span></div>
     </div>
   </section>
@@ -525,9 +527,14 @@ let titleMode='hk';
 try{ if(localStorage.getItem('titleMode')==='en')titleMode='en'; }catch(e){}
 
 const genreChips=document.getElementById('genreChips');
+/* 類別「全部」按鈕（2026-12-14 用戶要求）：排最前令 20 個按鈕排齊；
+ * 唔揀類別=全部，㩒「全部」清除所有類別選擇；冇揀時高亮，有揀時唔高亮 */
+const allGenreBtn=document.createElement('button');allGenreBtn.className='chip';allGenreBtn.textContent='全部';allGenreBtn.setAttribute('aria-pressed','true');
+allGenreBtn.onclick=()=>{ state.genres.clear(); [...genreChips.children].forEach(c=>c.setAttribute('aria-pressed','false')); allGenreBtn.setAttribute('aria-pressed','true'); refreshRecs(); };
+genreChips.appendChild(allGenreBtn);
 GENRES.forEach(g=>{
   const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{ if(state.genres.has(g)){state.genres.delete(g);b.setAttribute('aria-pressed','false')}else{state.genres.add(g);b.setAttribute('aria-pressed','true')} refreshRecs(); };
+  b.onclick=()=>{ if(state.genres.has(g)){state.genres.delete(g);b.setAttribute('aria-pressed','false')}else{state.genres.add(g);b.setAttribute('aria-pressed','true')} allGenreBtn.setAttribute('aria-pressed',state.genres.size===0?'true':'false'); refreshRecs(); };
   genreChips.appendChild(b);
 });
 const libFilter=document.getElementById('libFilter');
