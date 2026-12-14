@@ -227,7 +227,7 @@
         <button class="chip" data-time="999" aria-pressed="false">幾長都得</button>
       </div>
 
-      <button class="ghost adv-toggle" id="advToggle" type="button">更多篩選（燒腦程度／同伴／類別／地區／語言）▾</button>
+      <button class="ghost adv-toggle" id="advToggle" type="button">更多篩選（燒腦／同伴／類別／地區／語言／評分／年份）▾</button>
       <div class="adv">
       <div id="brainSection">
       <h3>輕鬆 ↔ 燒腦</h3>
@@ -346,6 +346,22 @@
         <button class="chip" data-lang="其他語言" aria-pressed="false">其他語言</button>
       </div>
       <p class="hint">語言只適用於有語言資料嘅電影：3,473 部語言未知、1,544 部地區未知，揀咗指定語言／地區就唔會出現。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
+
+      <h3>評分</h3>
+      <div class="chips" id="ratingChips">
+        <button class="chip" data-rating="0" aria-pressed="true">不限</button>
+        <button class="chip" data-rating="7" aria-pressed="false">7.0+</button>
+        <button class="chip" data-rating="7.5" aria-pressed="false">7.5+</button>
+        <button class="chip" data-rating="8" aria-pressed="false">8.0+</button>
+      </div>
+      <h3>年份</h3>
+      <div class="chips" id="yearChips">
+        <button class="chip" data-year="all" aria-pressed="true">不限</button>
+        <button class="chip" data-year="2020s" aria-pressed="false">2020 後</button>
+        <button class="chip" data-year="2010s" aria-pressed="false">2010 年代</button>
+        <button class="chip" data-year="2000s" aria-pressed="false">2000 年代</button>
+        <button class="chip" data-year="pre2000" aria-pressed="false">2000 前</button>
+      </div>
 
       <h3>特別題材</h3>
       <div class="chips">
@@ -467,6 +483,19 @@
           <button class="chip" data-liblang="台語" aria-pressed="false">台語</button>
           <button class="chip" data-liblang="其他語言" aria-pressed="false">其他語言</button>
         </div>
+        <div class="chips" id="libRatingFilter" style="margin-top:8px">
+          <button class="chip" data-librating="0" aria-pressed="true">評分不限</button>
+          <button class="chip" data-librating="7" aria-pressed="false">7.0+</button>
+          <button class="chip" data-librating="7.5" aria-pressed="false">7.5+</button>
+          <button class="chip" data-librating="8" aria-pressed="false">8.0+</button>
+        </div>
+        <div class="chips" id="libYearFilter" style="margin-top:8px">
+          <button class="chip" data-libyear="all" aria-pressed="true">年份不限</button>
+          <button class="chip" data-libyear="2020s" aria-pressed="false">2020 後</button>
+          <button class="chip" data-libyear="2010s" aria-pressed="false">2010 年代</button>
+          <button class="chip" data-libyear="2000s" aria-pressed="false">2000 年代</button>
+          <button class="chip" data-libyear="pre2000" aria-pressed="false">2000 前</button>
+        </div>
         <div class="search-wrap" style="margin-top:12px"><input id="libSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" autocomplete="off" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"></div>
         <div class="lib-grid" id="libGrid"></div>
         <button class="ghost" id="libMore" style="margin-top:14px">載入更多</button>
@@ -518,11 +547,13 @@
 let MOVIES=[];
 let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片庫 id），「想喊一場」大幅加權 */
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
-let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
+let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
 let libGenre="全部";
 let libRegion="全部";
 let libLang="all";
+let libRating=0;
+let libYear="all";
 let libShown=24;
 let libQuery="";
 /* 標題模式（2026-12-14 用戶要求）：港譯／英文一鍵切換，選擇記喺 localStorage */
@@ -635,6 +666,8 @@ bindSingle('timeChips','time',v=>{state.time=+v;refreshRecs();});
 bindSingle('withChips','with',v=>{state.with=v;refreshRecs();});
 bindSingle('regionChips','region',v=>{state.region=v;refreshRecs();});
 bindSingle('langChips','lang',v=>{state.lang=v;refreshRecs();});
+bindSingle('ratingChips','rating',v=>{state.rating=+v;refreshRecs();});
+bindSingle('yearChips','year',v=>{state.year=v;refreshRecs();});
 
 /* 篩選條件改變即時自動重新整理推薦（2026-12-11 修訂）：之前左邊篩選掣揀完只係改 state，
  * 要撳「幫我揀 3 部」或者「換一批」先更新——用戶淨係揀「國語」，右邊仲係顯示緊之前
@@ -711,6 +744,13 @@ function langMatch(m){ if(state.lang==="all")return true; const vs=splitVals(m.l
 function regionMatch(m){ if(state.region==="全部")return true; const vs=splitVals(m.region); if(state.region==="其他地區")return vs.length>0 && vs.some(v=>v!=="未知" && !MAIN_REGIONS.has(v)); return vs.includes(state.region); }
 function lgbtqMatch(m){ return !state.lgbtq || m.lgbtq===true; }
 function cultMatch(m){ return !state.cult || m.cult===true; }
+/* 評分／年份篩選（2026-12-14 新增）：左側推薦同片庫共用同一套判斷。
+ * 評分：不限／7.0+／7.5+／8.0+，冇評分嘅片揀咗門檻就唔出現；
+ * 年份：不限／2020 後／2010 年代／2000 年代／2000 前。 */
+function ratingOk(m,min){ return !min || (m.rating!=null && m.rating>=min); }
+function yearOk(m,seg){ if(seg==="all")return true; if(seg==="2020s")return m.year>=2020; if(seg==="2010s")return m.year>=2010&&m.year<=2019; if(seg==="2000s")return m.year>=2000&&m.year<=2009; return m.year<2000; }
+function ratingMatch(m){ return ratingOk(m,state.rating); }
+function yearMatch(m){ return yearOk(m,state.year); }
 
 /* 計分規則（原版規則 + IMDb 評分加權，2026-12-11 修訂）：
  * 心情 +50（隨便 +20）、同行者 +18、
@@ -755,7 +795,7 @@ function scoreMovie(m){
 let shownIds=new Set();
 let shownSig='';
 let poolReset=false;
-function filterSig(){ return [state.mood,state.time,state.brain,state.with,[...state.genres].sort().join(','),state.lang,state.region,state.lgbtq,state.cult].join('|'); }
+function filterSig(){ return [state.mood,state.time,state.brain,state.with,[...state.genres].sort().join(','),state.lang,state.region,state.rating,state.year,state.lgbtq,state.cult].join('|'); }
 function getRecommendations(){
   if(!MOVIES.length)return [];
   const sig=filterSig();
@@ -770,15 +810,16 @@ function getRecommendations(){
     const all=MOVIES.filter(isTear);
     const genreOk=m=>state.genres.size===0||m.genres.some(g=>state.genres.has(g));
     const stages=[
-      all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m) && genreOk(m)),
-      all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)),
+      all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m) && genreOk(m)),
+      all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)),
+      all.filter(m=>langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)),
       all.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)),
       all.filter(m=>langMatch(m) && regionMatch(m)),
       all
     ];
     pool=stages.find(p=>p.length>=6)||all;
   } else {
-    pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
+    pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m));
     if(state.genres.size>0){
       const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
       if(filtered.length>=6)pool=filtered;
@@ -789,7 +830,8 @@ function getRecommendations(){
     } else if(state.mood!=='cry' && state.brain<=20){
       const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
     }
-    if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
+    if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 唔夠 6 部先放寬時間 */
+    if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 再唔夠先放寬評分／年份，保證出到 6 部 */
   }
   const fresh=pool.filter(m=>!shownIds.has(m.id));
   /* 換一批唔重複：未推過嘅夠 6 部就只喺未推過入面揀；剩返 1–5 部未推過時，
@@ -985,6 +1027,8 @@ function libList(){
   else if(libRegion!=="全部")list=list.filter(m=>splitVals(m.region).includes(libRegion));
   if(libLang==="其他語言")list=list.filter(m=>splitVals(m.lang).some(v=>v!=="未知" && !MAIN_LANGS.has(v)));
   else if(libLang!=="all")list=list.filter(m=>splitVals(m.lang).includes(libLang));
+  if(libRating)list=list.filter(m=>ratingOk(m,libRating));
+  if(libYear!=="all")list=list.filter(m=>yearOk(m,libYear));
   if(libQuery){
     list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
     /* 搜尋結果按相關度排（2026-12-11 新增）：片名／譯名完全等於搜尋字嘅排先，
@@ -1015,6 +1059,20 @@ if(libLangFilter){libLangFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   libLang=btn.dataset.liblang;libShown=24;
   [...libLangFilter.querySelectorAll('[data-liblang]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
+  renderLib();
+});}
+const libRatingFilter=document.getElementById('libRatingFilter');
+if(libRatingFilter){libRatingFilter.addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  libRating=+btn.dataset.librating;libShown=24;
+  [...libRatingFilter.querySelectorAll('[data-librating]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
+  renderLib();
+});}
+const libYearFilter=document.getElementById('libYearFilter');
+if(libYearFilter){libYearFilter.addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  libYear=btn.dataset.libyear;libShown=24;
+  [...libYearFilter.querySelectorAll('[data-libyear]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
 });}
 function renderLib(){
@@ -1055,7 +1113,7 @@ window.openDetail=function(id,fromRec){
   if(!dlg.open)dlg.showModal();
 };
 document.getElementById('closeDialog').onclick=()=>document.getElementById('detailDialog').close();
-document.getElementById('advToggle').addEventListener('click',function(){var p=this.closest('.panel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'收起篩選 ▴':'更多篩選（燒腦程度／同伴／類別／地區／語言）▾'});
+document.getElementById('advToggle').addEventListener('click',function(){var p=this.closest('.panel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'收起篩選 ▴':'更多篩選（燒腦／同伴／類別／地區／語言／評分／年份）▾'});
   document.getElementById('recommendBtn').onclick=()=>{if(!MOVIES.length)return;state.seed++;renderCards();showToast('已按你嘅心情重新配對 6 部');document.getElementById('resultTitle').scrollIntoView({behavior:'smooth',block:'start'});};
 function doShuffle(){ if(!MOVIES.length)return; state.seed+=3; renderCards(); showToast(poolReset?'呢個組合已經推完一圈，由頭再推一次':'換咗一批俾你，之前推過嘅唔會再出現'); }
 document.getElementById('shuffleBtn').onclick=doShuffle;
