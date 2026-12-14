@@ -750,22 +750,48 @@ function getRecommendations(){
   const sig=filterSig();
   if(sig!==shownSig){ shownSig=sig; shownIds.clear(); }
   poolReset=false;
-  let pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
-  if(state.genres.size>0){
-    const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
-    if(filtered.length>=6)pool=filtered;
+  let pool;
+  if(state.mood==='cry' && TEARJERKERS.size){
+    /* 想喊一場（2026-12-14 用戶指示）：候選池只限 tearjerkers.json 341 部催淚榜單片，
+     * 碌完 341 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
+     * （先放類別、再放時間、再放題材、最後放語言／地區），但永遠唔出榜單以外嘅片。 */
+    const isTear=m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id));
+    const all=MOVIES.filter(isTear);
+    const genreOk=m=>state.genres.size===0||m.genres.some(g=>state.genres.has(g));
+    const stages=[
+      all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m) && genreOk(m)),
+      all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)),
+      all.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)),
+      all.filter(m=>langMatch(m) && regionMatch(m)),
+      all
+    ];
+    pool=stages.find(p=>p.length>=6)||all;
+  } else {
+    pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
+    if(state.genres.size>0){
+      const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
+      if(filtered.length>=6)pool=filtered;
+    }
+    /* 滑桿去到極端時先篩走唔啱程度嘅片：全程燒腦只推燒腦指數 65+，完全放空只推 40 以下（唔夠 6 部就唔篩） */
+    if(state.mood!=='cry' && state.brain>=80){
+      const f=pool.filter(m=>m.brain>=65); if(f.length>=6)pool=f;
+    } else if(state.mood!=='cry' && state.brain<=20){
+      const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
+    }
+    if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
   }
-  /* 滑桿去到極端時先篩走唔啱程度嘅片：全程燒腦只推燒腦指數 65+，完全放空只推 40 以下（唔夠 6 部就唔篩） */
-  if(state.mood!=='cry' && state.brain>=80){
-    const f=pool.filter(m=>m.brain>=65); if(f.length>=6)pool=f;
-  } else if(state.mood!=='cry' && state.brain<=20){
-    const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
-  }
-  if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
   const fresh=pool.filter(m=>!shownIds.has(m.id));
+  /* 換一批唔重複：未推過嘅夠 6 部就只喺未推過入面揀；剩返 1–5 部未推過時，
+   * 嗰幾部優先入選（加超大分），唔夠嘅位先由已推過嘅補上並重置一圈，
+   * 保證成個池（想喊一場即 341 部）推完先出現重複。 */
+  let exhaustedFill=false;
   if(fresh.length>=6)pool=fresh;
-  else if(pool.length>6){ shownIds.clear(); poolReset=true; }
-  const ranked=pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s);
+  else if(pool.length>6){
+    poolReset=true;
+    if(fresh.length===0)shownIds.clear();
+    else exhaustedFill=true;
+  }
+  const ranked=pool.map(m=>({m,s:scoreMovie(m)+(exhaustedFill&&!shownIds.has(m.id)?10000:0)})).sort((a,b)=>b.s-a.s);
   const top=ranked.slice(0,5).map(x=>x.m);
   /* 驚喜之選（第 6 部）：評分人數少但評分高嘅冷門好片——票數 300–4,999、評分 >=7.5，
    * 而且票數必須少過前五部入面最少嗰部，保證係六部入面評分人數最少；
@@ -781,6 +807,7 @@ function getRecommendations(){
   const sixth=surprise?surprise.m:ranked[5].m;
   sixth._isSurprise=!!surprise;
   top.push(sixth);
+  if(exhaustedFill)shownIds.clear(); /* 推完一圈，呢批開始計新一圈 */
   top.forEach(m=>shownIds.add(m.id));
   return top;
 }
