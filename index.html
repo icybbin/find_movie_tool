@@ -121,6 +121,7 @@
   .library{margin-top:28px}
   .lib-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .lib-head h2{font-family:"Noto Serif TC",serif;font-size:26px;margin:0}
+  .lib-sep{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
   .lib-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
   .mini{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px;cursor:pointer;text-align:left}
   .mini:hover{border-color:var(--ink)}
@@ -389,7 +390,7 @@
       <section class="library">
         <div class="lib-head"><h2>全部片庫 · 按類別搵</h2><span class="pill" id="libCount"></span></div>
         <div class="chips" id="libFilter" style="margin-top:12px"></div>
-        <div class="chips" id="libRegionFilter" style="margin-top:8px">
+        <div class="chips lib-sep" id="libRegionFilter">
           <button class="chip" data-libregion="全部" aria-pressed="true">全部地區</button>
         <button class="chip" data-libregion="香港" aria-pressed="false">香港</button>
         <button class="chip" data-libregion="台灣" aria-pressed="false">台灣</button>
@@ -446,7 +447,7 @@
         <button class="chip" data-libregion="愛沙尼亞" aria-pressed="false">愛沙尼亞</button>
         <button class="chip" data-libregion="其他地區" aria-pressed="false">其他地區</button>
         </div>
-        <div class="chips" id="libLangFilter" style="margin-top:8px">
+        <div class="chips lib-sep" id="libLangFilter">
           <button class="chip" data-liblang="all" aria-pressed="true">語言不限</button>
           <button class="chip" data-liblang="國語" aria-pressed="false">國語</button>
           <button class="chip" data-liblang="廣東話" aria-pressed="false">廣東話</button>
@@ -484,13 +485,13 @@
           <button class="chip" data-liblang="台語" aria-pressed="false">台語</button>
           <button class="chip" data-liblang="其他語言" aria-pressed="false">其他語言</button>
         </div>
-        <div class="chips" id="libRatingFilter" style="margin-top:8px">
+        <div class="chips lib-sep" id="libRatingFilter">
           <button class="chip" data-librating="0" aria-pressed="true">評分不限</button>
           <button class="chip" data-librating="7" aria-pressed="false">7.0+</button>
           <button class="chip" data-librating="8" aria-pressed="false">8.0+</button>
           <button class="chip" data-librating="9" aria-pressed="false">9.0+</button>
         </div>
-        <div class="chips" id="libYearFilter" style="margin-top:8px">
+        <div class="chips lib-sep" id="libYearFilter">
           <button class="chip" data-libyear="all" aria-pressed="true">年份不限</button>
           <button class="chip" data-libyear="2020s" aria-pressed="false">2020 後</button>
           <button class="chip" data-libyear="2010s" aria-pressed="false">2010 年代</button>
