@@ -422,9 +422,6 @@
         <button class="chip" data-libregion="克羅地亞" aria-pressed="false">克羅地亞</button>
         <button class="chip" data-libregion="愛沙尼亞" aria-pressed="false">愛沙尼亞</button>
         <button class="chip" data-libregion="其他地區" aria-pressed="false">其他地區</button>
-          <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
-          <button class="chip chip-accent" id="libCultToggle" aria-pressed="false">只看 Cult 片</button>
-          <button class="chip chip-accent" id="libTearToggle" aria-pressed="false">只看催淚片</button>
         </div>
         <div class="chips" id="libLangFilter" style="margin-top:8px">
           <button class="chip" data-liblang="all" aria-pressed="true">語言不限</button>
@@ -463,6 +460,12 @@
           <button class="chip" data-liblang="卡納達文" aria-pressed="false">卡納達文</button>
           <button class="chip" data-liblang="台語" aria-pressed="false">台語</button>
           <button class="chip" data-liblang="其他語言" aria-pressed="false">其他語言</button>
+        </div>
+        <div class="chips" id="libSpecialFilter" style="margin-top:8px">
+          <span style="align-self:center;font-weight:700">特別題材</span>
+          <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
+          <button class="chip chip-accent" id="libCultToggle" aria-pressed="false">只看 Cult 片</button>
+          <button class="chip chip-accent" id="libTearToggle" aria-pressed="false">只看催淚片</button>
         </div>
         <div class="search-wrap" style="margin-top:12px"><input id="libSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" autocomplete="off" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"></div>
         <div class="lib-grid" id="libGrid"></div>
