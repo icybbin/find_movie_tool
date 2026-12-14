@@ -763,14 +763,20 @@ function getRecommendations(){
   else if(pool.length>6){ shownIds.clear(); poolReset=true; }
   const ranked=pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s);
   const top=ranked.slice(0,5).map(x=>x.m);
-  /* 驚喜之選（第 6 部）：評分人數少但評分高嘅冷門好片——票數 <5,000、評分 >=7.5，
-   * 喺符合篩選嘅片入面按原計分加評分加權揀最高分嗰部；冇呢類片就用返第 6 名。 */
+  /* 驚喜之選（第 6 部）：評分人數少但評分高嘅冷門好片——票數 300–4,999、評分 >=7.5，
+   * 而且票數必須少過前五部入面最少嗰部，保證係六部入面評分人數最少；
+   * 前五部最少票數 <=300 令候選太少時放寬下限至 50 票；再冇先用返第 6 名。 */
   const topIds=new Set(top.map(m=>m.id));
+  const minTopVotes=Math.min(...top.map(m=>m.votes||0));
   const shrink=m=>{const v=m.votes||0;return 7.0+(m.rating-7.0)*(v/(v+1000));}; /* 票愈少，高分愈打折，免得 1,000 人 10 分霸住驚喜位 */
-  const surprisePool=ranked.filter(x=>!topIds.has(x.m.id) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)>=300 && (x.m.votes||0)<5000)
+  const pickSurprise=minVotes=>ranked.filter(x=>!topIds.has(x.m.id) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)>=minVotes && (x.m.votes||0)<5000 && (x.m.votes||0)<minTopVotes)
     .sort((a,b)=>(b.s+(shrink(b.m)-7.5)*10)-(a.s+(shrink(a.m)-7.5)*10)).slice(0,20);
+  let surprisePool=pickSurprise(300);
+  if(!surprisePool.length)surprisePool=pickSurprise(50);
   const surprise=surprisePool.length?surprisePool[Math.floor(Math.random()*surprisePool.length)]:null;
-  top.push(surprise?surprise.m:ranked[5].m);
+  const sixth=surprise?surprise.m:ranked[5].m;
+  sixth._isSurprise=!!surprise;
+  top.push(sixth);
   top.forEach(m=>shownIds.add(m.id));
   return top;
 }
@@ -905,7 +911,7 @@ function renderCards(){
       <div class="card-body">
         <div class="meta">${metaChips(m)}</div>
         <p class="desc">${m.desc}</p>
-        <div class="why"><b>點解啱你今晚</b>${i===5&&m.rating!=null&&m.rating>=7.5&&(m.votes||0)<5000?`驚喜之選：得 ${m.votes.toLocaleString("en-US")} 人評分，但有 ${m.rating.toFixed(1)} 分，係冷門好片。`:``}${buildWhy(m,true)}</div>
+        <div class="why"><b>點解啱你今晚</b>${i===5&&m._isSurprise?`驚喜之選：得 ${m.votes.toLocaleString("en-US")} 人評分，但有 ${m.rating.toFixed(1)} 分，係冷門好片。`:``}${buildWhy(m,true)}</div>
         <div class="card-foot">
           <button class="btn" onclick="openDetail(${m.id},true)">睇詳情</button>
           <button class="btn ${saved.has(m.id)?'saved':'primary'}" onclick="toggleSave(${m.id},this)">${saved.has(m.id)?'✓ 已加入清單':'加入今晚清單'}</button>
