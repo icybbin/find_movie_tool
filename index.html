@@ -6,14 +6,14 @@
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
 <title>找片推薦工具 — 今晚睇咩好？</title>
-<meta name="description" content="按心情、時間同類別，喺 57,523 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="description" content="按心情、時間同類別，喺 57,524 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:title" content="找片推薦工具 — 今晚睇咩好？"/>
-<meta property="og:description" content="按心情、時間同類別，喺 57,523 部電影入面幫你揀今晚睇咩好。"/>
+<meta property="og:description" content="按心情、時間同類別，喺 57,524 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="找片推薦工具 — 今晚睇咩好？"/>
-<meta name="twitter:description" content="按心情、時間同類別，喺 57,523 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="twitter:description" content="按心情、時間同類別，喺 57,524 部電影入面幫你揀今晚睇咩好。"/>
 <meta name="twitter:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -192,7 +192,7 @@
       <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 6 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋各地電影同獨立片，陪你度過漫漫長夜。</p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statCount">57,523</b><span>部電影</span></div>
+      <div class="stat"><b id="statCount">57,524</b><span>部電影</span></div>
       <div class="stat"><b>19</b><span>個電影類別</span></div>
       <div class="stat"><b>6</b><span>部今晚推薦</span></div>
     </div>
@@ -511,8 +511,8 @@
 <dialog id="detailDialog"><div class="dialog-body"><button class="close" id="closeDialog" aria-label="關閉">×</button><div id="dialogContent"></div></div></dialog>
 
 <script>
-/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,523 部版本（數據分析 / 規則配對，非即時 AI）
- * 片庫由 movies.json 載入（fetch），共 57,523 部：
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,524 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 57,524 部：
  *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
  *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
  *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
@@ -572,7 +572,7 @@ GENRES.forEach(g=>{
   genreChips.appendChild(b);
 });
 const libFilter=document.getElementById('libFilter');
-["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清），㩒落只顯示 740 部催淚榜單片 */
+["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清），㩒落只顯示 790 部催淚榜單片 */
   const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
   b.onclick=()=>{libGenre=g;libShown=24;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
@@ -803,8 +803,8 @@ function getRecommendations(){
   poolReset=false;
   let pool;
   if(state.mood==='cry' && TEARJERKERS.size){
-    /* 想喊一場（2026-12-14 用戶指示）：候選池只限 tearjerkers.json 740 部催淚榜單片，
-     * 碌完 740 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
+    /* 想喊一場（2026-12-14 用戶指示）：候選池只限 tearjerkers.json 790 部催淚榜單片，
+     * 碌完 790 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
      * （先放類別、再放時間、再放題材、最後放語言／地區），但永遠唔出榜單以外嘅片。 */
     const isTear=m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id));
     const all=MOVIES.filter(isTear);
@@ -836,7 +836,7 @@ function getRecommendations(){
   const fresh=pool.filter(m=>!shownIds.has(m.id));
   /* 換一批唔重複：未推過嘅夠 6 部就只喺未推過入面揀；剩返 1–5 部未推過時，
    * 嗰幾部優先入選（加超大分），唔夠嘅位先由已推過嘅補上並重置一圈，
-   * 保證成個池（想喊一場即 740 部）推完先出現重複。 */
+   * 保證成個池（想喊一場即 790 部）推完先出現重複。 */
   let exhaustedFill=false;
   if(fresh.length>=6)pool=fresh;
   else if(pool.length>6){
