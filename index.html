@@ -95,6 +95,17 @@
   .seg button{appearance:none;border:none;background:transparent;color:var(--ink);padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;line-height:1;min-height:36px}
   .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .pill{font-size:12px;letter-spacing:.08em;border:1px solid var(--line);background:var(--surface);padding:6px 10px;border-radius:999px;white-space:nowrap}
+  button.pill{font:inherit;font-size:12px;color:var(--ink);cursor:pointer;min-height:36px}
+  button.pill:hover,button.pill:active{border-color:var(--ink)}
+  .saved-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .saved-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--surface)}
+  .saved-item img{width:52px;height:74px;object-fit:cover;border-radius:8px;flex:none;background:#111}
+  .saved-thumb{width:52px;height:74px;border-radius:8px;flex:none}
+  .saved-info{flex:1;min-width:0}
+  .saved-info b{display:block;font-size:15px;line-height:1.3}
+  .saved-info span{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+  .saved-actions{display:flex;flex-direction:column;gap:6px;flex:none}
+  .saved-actions .btn{flex:none;padding:8px 10px;font-size:13px}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
   .poster{height:280px;position:relative;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden}
@@ -376,7 +387,7 @@
     <main>
       <div class="results-head">
         <div><h2 id="resultTitle">為你揀嘅 6 部</h2><p id="resultSub">根據「想放鬆 + 2 小時內」為你配對</p></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="chip chip-accent" id="shuffleBtn2" style="background:var(--accent);color:#fff;border-color:var(--accent)">換一批 ↻</button><span class="pill" id="savedPill">今晚清單 · 0 部</span><span class="seg" role="group" aria-label="片名顯示"><button id="titleModeHk" aria-pressed="true">港譯</button><button id="titleModeEn" aria-pressed="false">英文</button></span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="chip chip-accent" id="shuffleBtn2" style="background:var(--accent);color:#fff;border-color:var(--accent)">換一批 ↻</button><button type="button" class="pill" id="savedPill" aria-haspopup="dialog" aria-label="查看今晚清單">今晚清單 · 0 部</button><span class="seg" role="group" aria-label="片名顯示"><button id="titleModeHk" aria-pressed="true">港譯</button><button id="titleModeEn" aria-pressed="false">英文</button></span></div>
       </div>
       <div class="cards" id="cards"></div>
       <div id="emptyState" class="empty" style="display:none;margin-top:14px">呢個組合暫時冇片完全啱晒，試吓放寬時間到「幾長都得」，或者取消類別、地區、同性題材、Cult 片選擇。</div>
@@ -505,6 +516,7 @@
 <div class="toast" id="toast"></div>
 
 <dialog id="detailDialog"><div class="dialog-body"><button class="close" id="closeDialog" aria-label="關閉">×</button><div id="dialogContent"></div></div></dialog>
+<dialog id="savedDialog" aria-label="今晚清單"><div class="dialog-body"><button class="close" id="closeSavedDialog" aria-label="關閉">×</button><div id="savedContent"></div></div></dialog>
 
 <script>
 /* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,524 部版本（數據分析 / 規則配對，非即時 AI）
@@ -545,6 +557,8 @@ let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片�
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
 let state={mood:"relax",time:120,with:"solo",genres:new Set(),lang:"all",region:"全部",rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
+try{ const _sv=JSON.parse(localStorage.getItem('savedMovies')||'[]'); if(Array.isArray(_sv))saved=new Set(_sv.filter(x=>Number.isFinite(x))); }catch(e){}
+function persistSaved(){ try{ localStorage.setItem('savedMovies',JSON.stringify([...saved])); }catch(e){} }
 let libGenre="全部";
 let libRegion="全部";
 let libLang="all";
@@ -993,7 +1007,7 @@ function renderCards(){
         <div class="why"><b>點解啱你今晚</b>${i===5&&m._isSurprise?`驚喜之選：得 ${m.votes.toLocaleString("en-US")} 人評分，但有 ${m.rating.toFixed(1)} 分，係冷門好片。`:``}${buildWhy(m,true)}</div>
         <div class="card-foot">
           <button class="btn" onclick="openDetail(${m.id},true)">睇詳情</button>
-          <button class="btn ${saved.has(m.id)?'saved':'primary'}" onclick="toggleSave(${m.id},this)">${saved.has(m.id)?'✓ 已加入清單':'加入今晚清單'}</button>
+          <button class="btn ${saved.has(m.id)?'saved':'primary'}" data-save-id="${m.id}" onclick="toggleSave(${m.id},this)">${saved.has(m.id)?'✓ 已加入清單':'加入今晚清單'}</button>
         </div>
       </div>
     </article>`).join('');
@@ -1073,7 +1087,35 @@ function renderLib(){
 }
 function updateSavedPill(){document.getElementById('savedPill').textContent=`今晚清單 · ${saved.size} 部`;}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
-window.toggleSave=function(id,btn){ if(saved.has(id)){saved.delete(id);showToast('已從今晚清單移除')}else{saved.add(id);showToast('已加入今晚清單，慢慢揀')} renderCards(); };
+window.toggleSave=function(id,btn){
+  if(saved.has(id)){saved.delete(id);showToast('已從今晚清單移除')}else{saved.add(id);showToast('已加入今晚清單，慢慢揀')}
+  persistSaved(); updateSavedPill();
+  document.querySelectorAll(`[data-save-id="${id}"]`).forEach(b=>{b.className='btn '+(saved.has(id)?'saved':'primary');b.textContent=saved.has(id)?'✓ 已加入清單':'加入今晚清單';});
+  const sd=document.getElementById('savedDialog'); if(sd&&sd.open)renderSavedList();
+};
+function renderSavedList(){
+  const box=document.getElementById('savedContent'); if(!box)return;
+  const items=[...saved].map(id=>MOVIES.find(m=>m.id===id)).filter(Boolean);
+  if(!items.length){
+    box.innerHTML=`<h3>今晚清單</h3><p style="color:var(--muted);margin:0">清單係空嘅。喺推薦卡撳「加入今晚清單」，就會喺度睇返。</p>`;
+    return;
+  }
+  box.innerHTML=`<h3>今晚清單 · ${items.length} 部</h3><p style="color:var(--muted);margin:0;font-size:13px">慢慢揀，今晚睇邊部好。</p><div class="saved-list">`+items.map(m=>`
+    <div class="saved-item">
+      ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;saved-thumb&quot; style=&quot;background:${m.color}&quot;></div>'">`:`<div class="saved-thumb" style="background:${m.color}"></div>`}
+      <div class="saved-info"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}<span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span></div>
+      <div class="saved-actions"><button class="btn" onclick="document.getElementById('savedDialog').close();openDetail(${m.id})">睇詳情</button><button class="btn" onclick="toggleSave(${m.id},this)">移除</button></div>
+    </div>`).join('')+`</div>`;
+}
+function openSavedList(){
+  renderSavedList();
+  const dlg=document.getElementById('savedDialog');
+  if(dlg&&!dlg.open)dlg.showModal();
+}
+const savedPill=document.getElementById('savedPill');
+if(savedPill){savedPill.onclick=openSavedList;updateSavedPill();}
+const closeSavedDialog=document.getElementById('closeSavedDialog');
+if(closeSavedDialog)closeSavedDialog.onclick=()=>document.getElementById('savedDialog').close();
 window.openDetail=function(id,fromRec){
   const m=MOVIES.find(x=>x.id===id); if(!m)return;
   window._detailId=id; window._detailFromRec=fromRec;
@@ -1117,6 +1159,8 @@ function setTitleMode(mode){
   if(MOVIES.length){renderCards();renderLib();}
   const dlg=document.getElementById('detailDialog');
   if(dlg&&dlg.open&&window._detailId!=null)openDetail(window._detailId,window._detailFromRec);
+  const sd=document.getElementById('savedDialog');
+  if(sd&&sd.open)renderSavedList();
 }
 if(titleModeHk)titleModeHk.onclick=()=>setTitleMode('hk');
 if(titleModeEn)titleModeEn.onclick=()=>setTitleMode('en');
