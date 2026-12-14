@@ -1012,6 +1012,17 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
  * 唔使再加 ?v= 或者強制重新整理先見到更新（GitHub Pages 預設快取 10 分鐘）。 */
 (function loadMovies(n){return fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).catch(e=>{if(n<3)return new Promise(res=>setTimeout(res,1500*n)).then(()=>loadMovies(n+1));throw e;});})(1).then(data=>{
   MOVIES=data;
+  /* 港譯補充（可選）：hk_titles.json 格式 {"tt0109830":"阿甘正傳"}，按 IMDb 編號補 t_hk，
+   * 只補原本冇港譯嘅戲；冇呢個檔案或者載入失敗就照常，唔影響主功能。 */
+  return fetch('hk_titles.json',{cache:'no-cache'})
+    .then(r=>r.ok?r.json():{})
+    .catch(()=>({}))
+    .then(hk=>{
+      if(hk&&typeof hk==='object'){
+        MOVIES.forEach(m=>{ if(!m.t_hk&&m.tconst&&hk[m.tconst])m.t_hk=hk[m.tconst]; });
+      }
+    })
+    .then(()=>{
   /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
    * 或者 {"片名 (年份)":"https://…"}，片名可用主片名／英文名／中港台譯名。
    * 有自訂海報嘅戲優先顯示嗰張，每月自動更新唔會覆蓋呢個檔案。冇呢個檔案就照常。 */
@@ -1033,6 +1044,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
           });
         }
       }
+    });
     });
 }).then(()=>{
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
