@@ -64,6 +64,9 @@
   .chip{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 13px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;line-height:1;min-height:38px;display:inline-flex;align-items:center;gap:6px}
   .chips .chip-extra{display:none}
   .chips.expanded .chip-extra{display:inline-flex}
+  /* 片庫更多地區／更多語言掣入 chips 行（2026-12-14）：電腦版用 chip-break 逼佢自己一行，
+     手機版收起 chip-break，個掣跟住韓國／美國／英國（地區）同英文（語言）同一行。 */
+  .chips .chip-break{flex-basis:100%;height:0;margin-top:-8px}
   .top-search{display:flex;gap:10px;align-items:center;margin:6px 0 0}
   .top-search input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px}
   .search-wrap{position:relative;flex:1;min-width:0}
@@ -172,6 +175,7 @@
     .score{white-space:nowrap;text-align:right;line-height:1.35}
     .score .dot{display:none}
     .score .yr,.score .dur{display:block}
+    .chips .chip-break{display:none}
   }
   @media(max-width:520px){.lib-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr 1fr}}
 </style>
@@ -675,16 +679,17 @@ bindSingle('yearChips','year',v=>{state.year=v;refreshRecs();});
 function refreshRecs(){ if(MOVIES.length)renderCards(); }
 
 /* 地區／語言篩選收摺（2026-12-11 新增）：預設只顯示常見選項，其餘收埋；
- * 展開掣放喺容器外面（唔會誤觸 bindSingle／片庫篩選監聽）；揀咗收埋咗嘅項目會自動保持展開，
- * 收起時如果已選項目係收埋咗嗰粒，就唔收住。 */
-function setupCollapsible(containerId,visibleCount,moreLabel,chipSelector){
+ * 左側展開掣放喺容器外面（唔會誤觸 bindSingle）；片庫展開掣入容器（inlineToggle，
+ * 手機版同最後一行 chips 同行，片庫監聽已用 data 屬性過濾唔會誤觸）；
+ * 揀咗收埋咗嘅項目會自動保持展開，收起時如果已選項目係收埋咗嗰粒，就唔收住。 */
+function setupCollapsible(containerId,visibleCount,moreLabel,chipSelector,inlineToggle){
   const el=document.getElementById(containerId);
   if(!el)return;
   const chips=[...el.querySelectorAll(chipSelector||'button')];
   if(chips.length<=visibleCount)return;
   chips.forEach((b,i)=>{ if(i>=visibleCount)b.classList.add('chip-extra'); });
   const btn=document.createElement('button');
-  btn.type='button'; btn.className='chip'; btn.style.marginTop='8px';
+  btn.type='button'; btn.className='chip chip-more'; if(!inlineToggle)btn.style.marginTop='8px';
   btn.textContent=moreLabel+' ▾';
   btn.setAttribute('aria-expanded','false');
   btn.onclick=()=>{
@@ -696,7 +701,13 @@ function setupCollapsible(containerId,visibleCount,moreLabel,chipSelector){
     btn.textContent=expanded?'收起 ▲':moreLabel+' ▾';
     btn.setAttribute('aria-expanded',String(expanded));
   };
-  el.insertAdjacentElement('afterend',btn);
+  if(inlineToggle){
+    const br=document.createElement('span');
+    br.className='chip-break'; br.setAttribute('aria-hidden','true');
+    el.append(br,btn);
+  }else{
+    el.insertAdjacentElement('afterend',btn);
+  }
   el.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b)return;
     if(b.classList.contains('chip-extra') && !el.classList.contains('expanded')){
@@ -707,8 +718,8 @@ function setupCollapsible(containerId,visibleCount,moreLabel,chipSelector){
 }
 setupCollapsible('regionChips',8,'更多地區');
 setupCollapsible('langChips',6,'更多語言');
-setupCollapsible('libRegionFilter',8,'更多地區','[data-libregion]');
-setupCollapsible('libLangFilter',6,'更多語言','[data-liblang]');
+setupCollapsible('libRegionFilter',8,'更多地區','[data-libregion]',true);
+setupCollapsible('libLangFilter',6,'更多語言','[data-liblang]',true);
 const lgbtqToggle=document.getElementById('lgbtqToggle');
 if(lgbtqToggle){lgbtqToggle.onclick=()=>{state.lgbtq=!state.lgbtq;lgbtqToggle.setAttribute('aria-pressed',String(state.lgbtq));refreshRecs();};}
 const cultToggle=document.getElementById('cultToggle');
@@ -1038,14 +1049,14 @@ function libList(){
 }
 const libRegionFilter=document.getElementById('libRegionFilter');
 if(libRegionFilter){libRegionFilter.addEventListener('click',e=>{
-  const btn=e.target.closest('button');if(!btn)return;
+  const btn=e.target.closest('button[data-libregion]');if(!btn)return;
   libRegion=btn.dataset.libregion;libShown=24;
   [...libRegionFilter.querySelectorAll('[data-libregion]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
 });}
 const libLangFilter=document.getElementById('libLangFilter');
 if(libLangFilter){libLangFilter.addEventListener('click',e=>{
-  const btn=e.target.closest('button');if(!btn)return;
+  const btn=e.target.closest('button[data-liblang]');if(!btn)return;
   libLang=btn.dataset.liblang;libShown=24;
   [...libLangFilter.querySelectorAll('[data-liblang]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
