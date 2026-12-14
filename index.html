@@ -175,7 +175,7 @@
 <div class="wrap">
   <header class="topbar">
     <div class="brand"><div class="brand-mark">MOVIE</div><div><b>找片推薦工具</b><span>Find a film tonight</span></div></div>
-    <div class="top-meta">唔使再碌半個鐘先揀到片<br><strong>揀心情 → 6 部即刻有</strong><br><button class="chip" id="titleModeBtn" style="margin-top:8px" aria-pressed="false">標題：港譯</button></div>
+    <div class="top-meta">唔使再碌半個鐘先揀到片<br><strong>揀心情 → 6 部即刻有</strong><br><button class="chip" id="titleModeBtn" style="margin-top:8px" aria-pressed="false">片名：港譯</button></div>
   </header>
 
   <section class="hero">
@@ -1001,7 +1001,7 @@ if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
 const titleModeBtn=document.getElementById('titleModeBtn');
 function syncTitleModeBtn(){
   if(!titleModeBtn)return;
-  titleModeBtn.textContent=titleMode==='en'?'標題：英文':'標題：港譯';
+  titleModeBtn.textContent=titleMode==='en'?'片名：英文':'片名：港譯';
   titleModeBtn.setAttribute('aria-pressed',String(titleMode==='en'));
 }
 syncTitleModeBtn();
