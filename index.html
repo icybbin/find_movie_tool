@@ -166,7 +166,7 @@
 <div class="wrap">
   <header class="topbar">
     <div class="brand"><div class="brand-mark">MOVIE</div><div><b>找片推薦工具</b><span>Find a film tonight</span></div></div>
-    <div class="top-meta">唔使再碌半個鐘先揀到片<br><strong>揀心情 → 6 部即刻有</strong></div>
+    <div class="top-meta">唔使再碌半個鐘先揀到片<br><strong>揀心情 → 6 部即刻有</strong><br><button class="chip" id="titleModeBtn" style="margin-top:8px" aria-pressed="false">標題：港譯</button></div>
   </header>
 
   <section class="hero">
@@ -511,6 +511,9 @@ let libLgbtq=false;
 let libCult=false;
 let libShown=24;
 let libQuery="";
+/* 標題模式（2026-12-14 用戶要求）：港譯／英文一鍵切換，選擇記喺 localStorage */
+let titleMode='hk';
+try{ if(localStorage.getItem('titleMode')==='en')titleMode='en'; }catch(e){}
 
 const genreChips=document.getElementById('genreChips');
 GENRES.forEach(g=>{
@@ -787,24 +790,22 @@ function buildWhy(m,fromRec){
  * 本地名）；其他地區依次試主片名（含中文）→ t_hk → t_cn → t_tw。
  * 全部都冇中文就用原片名。titleSub() 係副行顯示嘅原本片名：顯示標題同主片名唔同時，
  * 副行顯示返主片名，唔會認唔返部片；標題本身就係主片名時，副行顯示 en（如果同標題唔同）。
- * 合拍片規則（2026-12-11 用戶指示，優先過上面本地優先規則）：地區有兩個或以上值，
- * 而且包含中國／香港／台灣其中一個，算中國合拍片；有中文優先採用中文做標題，
- * 但如果中譯同港譯／台譯唔同（繁體化之後仍然唔同，純簡繁差異唔算），就保留英文／其他語言原名，
- * 唔揀任何一邊中文譯名做標題。原名優先用非中文主片名，主片名係中文先用非中文 en。 */
+ * 合拍片舊規則（中港台譯名唔同就保留英文原名做標題）2026-12-14 用戶指示取消：
+ * 外國片同有外國地區嘅合拍片（如《Iron Man 3》中國／美國），只要有港譯，
+ * 主標題一律港譯（鐵甲奇俠3），副標題英文原名，副副標題中譯台譯。 */
+function isForeignDisplay(m){
+  return splitVals(m.region).some(r=>!['中國','香港','台灣'].includes(r));
+}
 function displayTitle(m){
+  if(titleMode==='en' && m.en && !/[\u4e00-\u9fff]/.test(m.en))return m.en; /* 英文模式：主標題英文原名 */
   const regions=splitVals(m.region);
-  const isCoProduction=regions.length>=2 && regions.some(r=>['中國','香港','台灣'].includes(r));
   if(regions.includes('香港') && m.t_hk && /[\u4e00-\u9fff]/.test(m.t_hk))return m.t_hk; /* 香港電影（包括合拍）標題用港譯 */
-  if(isCoProduction && m.t_cn && ((m.t_hk && m.t_hk!==m.t_cn) || (m.t_tw && m.t_tw!==m.t_cn))){
-    if(!/[\u4e00-\u9fff]/.test(m.title))return m.title;
-    if(m.en && !/[\u4e00-\u9fff]/.test(m.en))return m.en;
-    return m.title;
-  }
   let order;
-  if(regions.includes('香港'))order=['t_hk','title'];
+  if(isForeignDisplay(m))order=['t_hk','t_cn','t_tw','title']; /* 外國片／合拍：港譯 > 中譯 > 台譯 > 中文主片名，都冇先英文原名 */
+  else if(regions.includes('香港'))order=['t_hk','title'];
   else if(regions.includes('台灣'))order=['t_tw','title','t_hk','t_cn'];
   else if(regions.includes('中國'))order=['title','t_cn','t_hk','t_tw'];
-  else order=['t_hk','t_cn','t_tw','title']; /* 外國片：港譯 > 中譯 > 台譯 > 中文主片名，都冇先英文原名 */
+  else order=['t_hk','t_cn','t_tw','title'];
   for(const k of order){
     const v=k==='title'?m.title:m[k];
     if(v&&/[\u4e00-\u9fff]/.test(v))return v;
@@ -813,10 +814,12 @@ function displayTitle(m){
 }
 function titleSub(m){
   const d=displayTitle(m);
-  const regions=splitVals(m.region);
-  const isLocal=regions.some(r=>['中國','香港','台灣'].includes(r));
-  /* 外國片：主標題港譯（冇港譯先退而求其次，見 displayTitle），副標題一定要係英文原名 */
-  if(!isLocal){
+  if(titleMode==='en'){ /* 英文模式：副標題港譯，冇先中譯／台譯／中文主片名 */
+    for(const v of [m.t_hk,m.t_cn,m.t_tw,m.title])if(v&&v!==d&&/[\u4e00-\u9fff]/.test(v))return v;
+    return '';
+  }
+  /* 外國片／有外國地區嘅合拍片：主標題港譯（冇港譯先退而求其次，見 displayTitle），副標題一定要係英文原名 */
+  if(isForeignDisplay(m)){
     if(m.en && m.en!==d && !/[\u4e00-\u9fff]/.test(m.en))return m.en;
     if(m.title!==d && !/[\u4e00-\u9fff]/.test(m.title))return m.title;
     return '';
@@ -828,8 +831,7 @@ function titleSub(m){
  * title 欄中文主片名都算中譯（如《I Can Speak》主標題台譯「花漾奶奶秀英文」，
  * 副副標題要出「中譯：我能説」），保證中港台譯名盡可能齊全顯示。 */
 function altTitleText(m){
-  const regions=splitVals(m.region);
-  if(regions.some(r=>['中國','香港','台灣'].includes(r)))return '';
+  if(!isForeignDisplay(m))return '';
   const shown=new Set([displayTitle(m),titleSub(m)].filter(Boolean));
   const parts=[];
   [['中譯',m.t_cn],['港譯',m.t_hk],['台譯',m.t_tw],
@@ -961,6 +963,7 @@ function showToast(msg){const t=document.getElementById('toast');t.textContent=m
 window.toggleSave=function(id,btn){ if(saved.has(id)){saved.delete(id);showToast('已從今晚清單移除')}else{saved.add(id);showToast('已加入今晚清單，慢慢揀')} renderCards(); };
 window.openDetail=function(id,fromRec){
   const m=MOVIES.find(x=>x.id===id); if(!m)return;
+  window._detailId=id; window._detailFromRec=fromRec;
   const descSrc = m.curated ? '' : (!/^\d{4}年/.test(m.desc) ? (m.ds==='wiki' ? 'Wikipedia' : 'TMDB') : '');
   document.getElementById('dialogContent').innerHTML=`
     <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
@@ -975,7 +978,8 @@ window.openDetail=function(id,fromRec){
     <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
     <button class="btn primary" style="width:100%;margin-top:8px" onclick="toggleSave(${m.id},this);document.getElementById('detailDialog').close()">${saved.has(m.id)?'從清單移除':'加入今晚清單'}</button>
   `;
-  document.getElementById('detailDialog').showModal();
+  const dlg=document.getElementById('detailDialog');
+  if(!dlg.open)dlg.showModal();
 };
 document.getElementById('closeDialog').onclick=()=>document.getElementById('detailDialog').close();
 document.getElementById('advToggle').addEventListener('click',function(){var p=this.closest('.panel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'收起篩選 ▴':'更多篩選（燒腦程度／同伴／類別／地區／語言）▾'});
@@ -984,6 +988,22 @@ function doShuffle(){ if(!MOVIES.length)return; state.seed+=3; renderCards(); sh
 document.getElementById('shuffleBtn').onclick=doShuffle;
 const shuffleBtn2=document.getElementById('shuffleBtn2');
 if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
+/* 標題港譯／英文切換：即時重繪卡片、片庫同開緊嘅詳情頁，選擇存 localStorage */
+const titleModeBtn=document.getElementById('titleModeBtn');
+function syncTitleModeBtn(){
+  if(!titleModeBtn)return;
+  titleModeBtn.textContent=titleMode==='en'?'標題：英文':'標題：港譯';
+  titleModeBtn.setAttribute('aria-pressed',String(titleMode==='en'));
+}
+syncTitleModeBtn();
+if(titleModeBtn)titleModeBtn.onclick=()=>{
+  titleMode=titleMode==='en'?'hk':'en';
+  try{ localStorage.setItem('titleMode',titleMode); }catch(e){}
+  syncTitleModeBtn();
+  if(MOVIES.length){renderCards();renderLib();}
+  const dlg=document.getElementById('detailDialog');
+  if(dlg&&dlg.open&&window._detailId!=null)openDetail(window._detailId,window._detailFromRec);
+};
 
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
