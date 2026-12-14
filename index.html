@@ -572,7 +572,7 @@ GENRES.forEach(g=>{
   genreChips.appendChild(b);
 });
 const libFilter=document.getElementById('libFilter');
-["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清），㩒落只顯示 408 部催淚榜單片 */
+["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清），㩒落只顯示 427 部催淚榜單片 */
   const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
   b.onclick=()=>{libGenre=g;libShown=24;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
@@ -803,8 +803,8 @@ function getRecommendations(){
   poolReset=false;
   let pool;
   if(state.mood==='cry' && TEARJERKERS.size){
-    /* 想喊一場（2026-12-14 用戶指示）：候選池只限 tearjerkers.json 408 部催淚榜單片，
-     * 碌完 408 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
+    /* 想喊一場（2026-12-14 用戶指示）：候選池只限 tearjerkers.json 427 部催淚榜單片，
+     * 碌完 427 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
      * （先放類別、再放時間、再放題材、最後放語言／地區），但永遠唔出榜單以外嘅片。 */
     const isTear=m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id));
     const all=MOVIES.filter(isTear);
@@ -836,7 +836,7 @@ function getRecommendations(){
   const fresh=pool.filter(m=>!shownIds.has(m.id));
   /* 換一批唔重複：未推過嘅夠 6 部就只喺未推過入面揀；剩返 1–5 部未推過時，
    * 嗰幾部優先入選（加超大分），唔夠嘅位先由已推過嘅補上並重置一圈，
-   * 保證成個池（想喊一場即 408 部）推完先出現重複。 */
+   * 保證成個池（想喊一場即 427 部）推完先出現重複。 */
   let exhaustedFill=false;
   if(fresh.length>=6)pool=fresh;
   else if(pool.length>6){
