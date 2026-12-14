@@ -52,7 +52,7 @@ POSTER_SIZE_CAP = 24_850_000
 # 填滿大小預算會更早停；未查嘅下個月再查）
 TMDB_QUERY_CAP = 4000
 TMDB_RATE_PER_SEC = 15
-USER_AGENT = "MovieToolUpdater/1.0 (github.com/icybbin/select_movie_tool)"
+USER_AGENT = "MovieToolUpdater/1.0 (github.com/icybbin/find_movie_tool)"
 
 cc = OpenCC("s2hk")
 
