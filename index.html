@@ -465,7 +465,6 @@
           <span style="align-self:center;font-weight:700">特別題材</span>
           <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
           <button class="chip chip-accent" id="libCultToggle" aria-pressed="false">只看 Cult 片</button>
-          <button class="chip chip-accent" id="libTearToggle" aria-pressed="false">只看催淚片</button>
         </div>
         <div class="search-wrap" style="margin-top:12px"><input id="libSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" autocomplete="off" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"></div>
         <div class="lib-grid" id="libGrid"></div>
@@ -525,7 +524,6 @@ let libRegion="全部";
 let libLang="all";
 let libLgbtq=false;
 let libCult=false;
-let libTear=false;
 let libShown=24;
 let libQuery="";
 /* 標題模式（2026-12-14 用戶要求）：港譯／英文一鍵切換，選擇記喺 localStorage */
@@ -544,7 +542,7 @@ GENRES.forEach(g=>{
   genreChips.appendChild(b);
 });
 const libFilter=document.getElementById('libFilter');
-["全部",...GENRES].forEach(g=>{
+["全部",...GENRES,"催淚"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清），㩒落只顯示 341 部催淚榜單片 */
   const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
   b.onclick=()=>{libGenre=g;libShown=24;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
@@ -961,14 +959,13 @@ function renderCards(){
  * 搜尋（2026-12-11 修訂）：除咗片名／en／四個譯名，再對語言、地區、類別做比對，全部轉小寫先比，
  * 所以打「國語」會搵到國語片，打「香港」會搵到香港片，打「喜劇」會搵到喜劇片。 */
 function libList(){
-  let list= libGenre==="全部"?MOVIES:MOVIES.filter(m=>m.genres.includes(libGenre));
+  let list= libGenre==="全部"?MOVIES:libGenre==="催淚"?MOVIES.filter(m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))):MOVIES.filter(m=>m.genres.includes(libGenre));
   if(libRegion==="其他地區")list=list.filter(m=>splitVals(m.region).some(v=>v!=="未知" && !MAIN_REGIONS.has(v)));
   else if(libRegion!=="全部")list=list.filter(m=>splitVals(m.region).includes(libRegion));
   if(libLang==="其他語言")list=list.filter(m=>splitVals(m.lang).some(v=>v!=="未知" && !MAIN_LANGS.has(v)));
   else if(libLang!=="all")list=list.filter(m=>splitVals(m.lang).includes(libLang));
   if(libLgbtq)list=list.filter(m=>m.lgbtq===true);
   if(libCult)list=list.filter(m=>m.cult===true);
-  if(libTear)list=list.filter(m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id)));
   if(libQuery){
     list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
     /* 搜尋結果按相關度排（2026-12-11 新增）：片名／譯名完全等於搜尋字嘅排先，
@@ -992,7 +989,6 @@ if(libRegionFilter){libRegionFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   if(btn.id==='libLgbtqToggle'){libLgbtq=!libLgbtq;btn.setAttribute('aria-pressed',String(libLgbtq));libShown=24;renderLib();return;}
   if(btn.id==='libCultToggle'){libCult=!libCult;btn.setAttribute('aria-pressed',String(libCult));libShown=24;renderLib();return;}
-  if(btn.id==='libTearToggle'){libTear=!libTear;btn.setAttribute('aria-pressed',String(libTear));libShown=24;renderLib();return;}
   libRegion=btn.dataset.libregion;libShown=24;
   [...libRegionFilter.querySelectorAll('[data-libregion]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
