@@ -1045,6 +1045,23 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
       }
     })
     .then(()=>{
+  /* 劇情簡介補充（可選）：synopses.json 格式 {"tt0109830":"簡介…"} 或 {"12345":"簡介…"}（片庫 id），
+   * 只覆蓋佔位簡介（「20XX年…」格式）；冇呢個檔案或者載入失敗就照常，唔影響主功能。 */
+  return fetch('synopses.json')
+    .then(r=>r.ok?r.json():{})
+    .catch(()=>({}))
+    .then(syn=>{
+      if(syn&&typeof syn==='object'){
+        MOVIES.forEach(m=>{
+          if(/^\d{4}年/.test(m.desc||'')){
+            const hit=(m.tconst&&syn[m.tconst])||syn[m.id];
+            if(hit){m.desc=hit;m.ds='tmdb';}
+          }
+        });
+      }
+    });
+    })
+    .then(()=>{
   /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
    * 或者 {"片名 (年份)":"https://…"}，片名可用主片名／英文名／中港台譯名。
    * 有自訂海報嘅戲優先顯示嗰張，每月自動更新唔會覆蓋呢個檔案。冇呢個檔案就照常。 */
