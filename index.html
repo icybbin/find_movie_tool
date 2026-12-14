@@ -812,6 +812,14 @@ function displayTitle(m){
 }
 function titleSub(m){
   const d=displayTitle(m);
+  const regions=splitVals(m.region);
+  const isLocal=regions.some(r=>['中國','香港','台灣'].includes(r));
+  /* 外國片：主標題港譯（冇港譯先退而求其次，見 displayTitle），副標題一定要係英文原名 */
+  if(!isLocal){
+    if(m.en && m.en!==d && !/[\u4e00-\u9fff]/.test(m.en))return m.en;
+    if(m.title!==d && !/[\u4e00-\u9fff]/.test(m.title))return m.title;
+    return '';
+  }
   if(d!==m.title)return m.title;
   return (m.en&&m.en!==m.title)?m.en:'';
 }
