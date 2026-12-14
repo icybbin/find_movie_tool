@@ -512,6 +512,7 @@
  * 非精選電影無手寫介紹/理由：desc 只寫事實（年份、類別、評分），
  * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
 let MOVIES=[];
+let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片庫 id），「想喊一場」大幅加權 */
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
 let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
@@ -721,6 +722,9 @@ function cultMatch(m){ return !state.cult || m.cult===true; }
 function scoreMovie(m){
   let s=0;
   if(m.moods.includes(state.mood))s+=50;
+  /* 想喊一場：催淚榜單片大幅加權排前（榜單來源 List Obsession 300 部綜合催淚名單＋中文催淚片單，
+   * 見 tearjerkers.json）；類別推算池（劇情／愛情／家庭、評分>=7）做後備，榜單片推完先輪到。 */
+  if(state.mood==='cry' && (TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))))s+=200;
   if(state.mood==="any")s+=20;
   if(m.with.includes(state.with))s+=18;
   if(state.mood!=='cry')s+= 60 - Math.abs(m.brain-state.brain)*0.6; /* 燒腦接近度權重加大：滑桿拉到全程燒腦時，50 分片同 90 分片差 24 分，唔會再俾評分／隨機蓋過 */ /* 想喊一場唔計燒腦接近度（中性，唔加唔減），滑桿同時隱藏 */
@@ -1060,6 +1064,14 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
         });
       }
     });
+    })
+    .then(()=>{
+  /* 催淚榜單（可選）：tearjerkers.json 係 tconst／片庫 id 陣列，「想喊一場」加權用；
+   * 冇檔案或者載入失敗就照常，唔影響主功能。 */
+  return fetch('tearjerkers.json',{cache:'no-cache'})
+    .then(r=>r.ok?r.json():[])
+    .catch(()=>[])
+    .then(list=>{ if(Array.isArray(list))TEARJERKERS=new Set(list.map(String)); });
     })
     .then(()=>{
   /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
