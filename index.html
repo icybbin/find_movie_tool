@@ -67,8 +67,6 @@
   /* 片庫更多地區／更多語言掣入 chips 行（2026-12-14）：電腦版用 chip-break 逼佢自己一行，
      手機版收起 chip-break，個掣跟住韓國／美國／英國（地區）同英文（語言）同一行。 */
   .chips .chip-break{flex-basis:100%;height:0;margin-top:-8px}
-  .top-search{display:flex;gap:10px;align-items:center;margin:6px 0 0}
-  .top-search input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px}
   .search-wrap{position:relative;flex:1;min-width:0}
   .search-wrap input{width:100%;box-sizing:border-box}
   .suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.18);z-index:30;overflow:hidden}
@@ -205,11 +203,6 @@
       <div class="stat"><b>6</b><span>部今晚推薦</span></div>
     </div>
   </section>
-
-  <div class="top-search">
-    <div class="search-wrap"><input id="topSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" autocomplete="off"></div>
-    <span class="pill" id="topSearchCount" style="display:none"></span>
-  </div>
 
   <div class="layout">
     <!-- Controls -->
@@ -579,31 +572,19 @@ const libFilter=document.getElementById('libFilter');
   b.onclick=()=>{libGenre=g;libShown=24;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
 });
-/* 頂部搜尋框同片庫搜尋框雙向同步：共用 libQuery＋renderLib()，
+/* 片庫搜尋框：libQuery＋renderLib()，
  * 搜尋範圍包括片名、en、中港台英四個譯名、語言、地區、類別。
  * 打字唔會捲動頁面（2026-12-11 用戶要求刪走自動碌去片庫），頁面保持不動。
  * 搜尋聯想下拉框（2026-12-11 新增）：打字即時顯示最多 10 個配對片名
  * （displayTitle＋年份＋地區），撳落去開詳情；配對 title／en／t_cn／t_hk／t_tw，
  * 片名開頭配對優先，其次包含配對，再按評分人數高至低；Esc 或撳其他地方收起。 */
 const libSearch=document.getElementById('libSearch');
-const topSearch=document.getElementById('topSearch');
-const topSearchCount=document.getElementById('topSearchCount');
-function updateTopSearchCount(){
-  if(!topSearchCount)return;
-  const q=topSearch?topSearch.value.trim():'';
-  if(!q){ topSearchCount.style.display='none'; return; }
-  const n=libList().length;
-  topSearchCount.style.display='';
-  topSearchCount.textContent=n>0?`搵到 ${n.toLocaleString("en-US")} 部`:'搵唔到符合嘅電影';
-}
 function applySearch(q){
   libQuery=q.trim().toLowerCase(); libShown=24;
   if(libSearch && libSearch.value!==q)libSearch.value=q;
-  if(topSearch && topSearch.value!==q)topSearch.value=q;
-  renderLib(); updateTopSearchCount();
+  renderLib();
 }
 if(libSearch){libSearch.addEventListener('input',()=>applySearch(libSearch.value));}
-if(topSearch){topSearch.addEventListener('input',()=>applySearch(topSearch.value));}
 let suggestIndex=null;
 function buildSuggestIndex(){
   suggestIndex=MOVIES.map(m=>[m,[m.title,m.en,m.t_cn,m.t_hk,m.t_tw].filter(Boolean).map(s=>s.toLowerCase())]);
@@ -649,7 +630,6 @@ function setupAutocomplete(input){
   input.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
   document.addEventListener('click',e=>{if(!input.parentElement.contains(e.target))hide();});
 }
-setupAutocomplete(topSearch);
 setupAutocomplete(libSearch);
 const libMore=document.getElementById('libMore');
 if(libMore){libMore.onclick=()=>{libShown+=48;renderLib();};}
