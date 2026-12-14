@@ -164,6 +164,11 @@
     .panel.open .adv{display:block}
     .adv-toggle{display:block;width:100%;margin-top:14px}
     .btn{white-space:normal}
+    .poster-top{gap:6px}
+    .rank{white-space:nowrap;flex:none;letter-spacing:.08em}
+    .score{white-space:nowrap;text-align:right;line-height:1.35}
+    .score .dot{display:none}
+    .score .yr,.score .dur{display:block}
   }
   @media(max-width:520px){.lib-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr 1fr}}
 </style>
@@ -933,7 +938,7 @@ function renderCards(){
     <article class="card">
       <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
         ${m.poster?`<img class="poster-img" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()">`:''}
-        <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score">${m.year} · ${m.dur} 分鐘</span></div>
+        <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score"><span class="yr">${m.year}</span><span class="dot"> · </span><span class="dur">${m.dur} 分鐘</span></span></div>
         <div class="poster-title"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}</div>
       </div>
       <div class="card-body">
