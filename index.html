@@ -6,14 +6,14 @@
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
 <title>找片推薦工具 — 今晚睇咩好？</title>
-<meta name="description" content="按心情、時間同類別，喺 57,525 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="description" content="按心情、時間同類別，喺 57,730 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:title" content="找片推薦工具 — 今晚睇咩好？"/>
-<meta property="og:description" content="按心情、時間同類別，喺 57,525 部電影入面幫你揀今晚睇咩好。"/>
+<meta property="og:description" content="按心情、時間同類別，喺 57,730 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="找片推薦工具 — 今晚睇咩好？"/>
-<meta name="twitter:description" content="按心情、時間同類別，喺 57,525 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="twitter:description" content="按心情、時間同類別，喺 57,730 部電影入面幫你揀今晚睇咩好。"/>
 <meta name="twitter:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -210,7 +210,7 @@
       <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 6 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋各地電影同獨立片，陪你度過漫漫長夜。</p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statCount">57,525</b><span>部電影</span></div>
+      <div class="stat"><b id="statCount">57,730</b><span>部電影</span></div>
       <div class="stat"><b>19</b><span>個電影類別</span></div>
       <div class="stat"><b>6</b><span>部今晚推薦</span></div>
     </div>
@@ -519,8 +519,8 @@
 <dialog id="savedDialog" aria-label="今晚清單"><div class="dialog-body"><button class="close" id="closeSavedDialog" aria-label="關閉">×</button><div id="savedContent"></div></div></dialog>
 
 <script>
-/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,525 部版本（數據分析 / 規則配對，非即時 AI）
- * 片庫由 movies.json 載入（fetch），共 57,525 部：
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,730 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 57,730 部：
  *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
  *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
  *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
@@ -1172,6 +1172,18 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
  * 唔使再加 ?v= 或者強制重新整理先見到更新（GitHub Pages 預設快取 10 分鐘）。 */
 (function loadMovies(n){return fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).catch(e=>{if(n<3)return new Promise(res=>setTimeout(res,1500*n)).then(()=>loadMovies(n+1));throw e;});})(1).then(data=>{
   MOVIES=data;
+  /* 補充片庫（可選）：extra_movies.json 係民間檔案館等來源嘅補充電影陣列，
+   * 因 movies.json 已貼近 25 MB 上限而分開存放；載入後合併，冇檔案就照常。 */
+  return fetch('extra_movies.json',{cache:'no-cache'})
+    .then(r=>r.ok?r.json():[])
+    .catch(()=>[])
+    .then(extra=>{
+      if(Array.isArray(extra)&&extra.length){
+        const ids=new Set(MOVIES.map(m=>m.id));
+        extra.forEach(m=>{ if(m&&!ids.has(m.id))MOVIES.push(m); });
+      }
+    })
+    .then(()=>{
   /* 港譯補充（可選）：hk_titles.json 格式 {"tt0109830":"阿甘正傳"}，按 IMDb 編號補 t_hk，
    * 只補原本冇港譯嘅戲；冇呢個檔案或者載入失敗就照常，唔影響主功能。 */
   return fetch('hk_titles.json',{cache:'no-cache'})
@@ -1229,6 +1241,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
           });
         }
       }
+    });
     });
     });
 }).then(()=>{
