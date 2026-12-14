@@ -424,6 +424,7 @@
         <button class="chip" data-libregion="其他地區" aria-pressed="false">其他地區</button>
           <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
           <button class="chip chip-accent" id="libCultToggle" aria-pressed="false">只看 Cult 片</button>
+          <button class="chip chip-accent" id="libTearToggle" aria-pressed="false">只看催淚片</button>
         </div>
         <div class="chips" id="libLangFilter" style="margin-top:8px">
           <button class="chip" data-liblang="all" aria-pressed="true">語言不限</button>
@@ -521,6 +522,7 @@ let libRegion="全部";
 let libLang="all";
 let libLgbtq=false;
 let libCult=false;
+let libTear=false;
 let libShown=24;
 let libQuery="";
 /* 標題模式（2026-12-14 用戶要求）：港譯／英文一鍵切換，選擇記喺 localStorage */
@@ -963,6 +965,7 @@ function libList(){
   else if(libLang!=="all")list=list.filter(m=>splitVals(m.lang).includes(libLang));
   if(libLgbtq)list=list.filter(m=>m.lgbtq===true);
   if(libCult)list=list.filter(m=>m.cult===true);
+  if(libTear)list=list.filter(m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id)));
   if(libQuery){
     list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
     /* 搜尋結果按相關度排（2026-12-11 新增）：片名／譯名完全等於搜尋字嘅排先，
@@ -986,6 +989,7 @@ if(libRegionFilter){libRegionFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   if(btn.id==='libLgbtqToggle'){libLgbtq=!libLgbtq;btn.setAttribute('aria-pressed',String(libLgbtq));libShown=24;renderLib();return;}
   if(btn.id==='libCultToggle'){libCult=!libCult;btn.setAttribute('aria-pressed',String(libCult));libShown=24;renderLib();return;}
+  if(btn.id==='libTearToggle'){libTear=!libTear;btn.setAttribute('aria-pressed',String(libTear));libShown=24;renderLib();return;}
   libRegion=btn.dataset.libregion;libShown=24;
   [...libRegionFilter.querySelectorAll('[data-libregion]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
