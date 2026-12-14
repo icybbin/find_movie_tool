@@ -79,8 +79,6 @@
   .mood span{font-size:12px;color:var(--muted);line-height:1.3;display:block;margin-top:3px}
   .mood[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .mood[aria-pressed="true"] span{color:var(--bg);opacity:.75}
-  .range-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
-  input[type=range]{width:100%;accent-color:var(--accent);height:36px}
   .cta{width:100%;margin-top:20px;background:var(--accent);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.04em}
   .cta:active{transform:scale(.99)}
   .ghost{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:600;cursor:pointer;color:var(--ink)}
@@ -227,14 +225,8 @@
         <button class="chip" data-time="999" aria-pressed="false">幾長都得</button>
       </div>
 
-      <button class="ghost adv-toggle" id="advToggle" type="button">更多篩選（燒腦／同伴／類別／地區／語言／評分／年份）▾</button>
+      <button class="ghost adv-toggle" id="advToggle" type="button">更多篩選（同伴／類別／地區／語言／評分／年份）▾</button>
       <div class="adv">
-      <div id="brainSection">
-      <h3>輕鬆 ↔ 燒腦</h3>
-      <input type="range" id="brainRange" min="0" max="100" value="30" aria-label="輕鬆到燒腦程度">
-      <div class="range-row"><span>完全放空</span><span id="brainLabel">輕鬆為主</span><span>全程燒腦</span></div>
-      </div>
-
       <h3>同邊個睇？</h3>
       <div class="chips" id="withChips">
         <button class="chip" data-with="solo" aria-pressed="true">自己一個</button>
@@ -547,7 +539,7 @@
 let MOVIES=[];
 let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片庫 id），「想喊一場」大幅加權 */
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
-let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
+let state={mood:"relax",time:120,with:"solo",genres:new Set(),lang:"all",region:"全部",rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
 let libGenre="全部";
 let libRegion="全部";
@@ -661,7 +653,7 @@ function bindSingle(containerId,attr,cb){
     btn.setAttribute('aria-pressed','true');cb(btn.dataset[attr]);
   });
 }
-bindSingle('moodGrid','mood',v=>{state.mood=v;const bs=document.getElementById('brainSection');if(bs)bs.style.display=v==='cry'?'none':'';refreshRecs();});
+bindSingle('moodGrid','mood',v=>{state.mood=v;refreshRecs();});
 bindSingle('timeChips','time',v=>{state.time=+v;refreshRecs();});
 bindSingle('withChips','with',v=>{state.with=v;refreshRecs();});
 bindSingle('regionChips','region',v=>{state.region=v;refreshRecs();});
@@ -672,7 +664,7 @@ bindSingle('yearChips','year',v=>{state.year=v;refreshRecs();});
 /* 篩選條件改變即時自動重新整理推薦（2026-12-11 修訂）：之前左邊篩選掣揀完只係改 state，
  * 要撳「幫我揀 3 部」或者「換一批」先更新——用戶淨係揀「國語」，右邊仲係顯示緊之前
  * 語言不限嗰批推薦，入面一部國語片都冇。而家心情／時間／同行者／地區／語言／類別／
- * 同性題材／Cult 片／燒腦程度任何一變，就即時 renderCards()，唔使用戶再撳掣。
+ * 同性題材／Cult 片任何一變，就即時 renderCards()，唔使用戶再撳掣。
  * 等 MOVIES 載入完先 render，載入之前撳掣唔會出錯。轉條件時 filterSig 變咗，
  * shownIds 會自動清空，唔重複邏輯維持不變。 */
 function refreshRecs(){ if(MOVIES.length)renderCards(); }
@@ -717,17 +709,6 @@ if(lgbtqToggle){lgbtqToggle.onclick=()=>{state.lgbtq=!state.lgbtq;lgbtqToggle.se
 const cultToggle=document.getElementById('cultToggle');
 if(cultToggle){cultToggle.onclick=()=>{state.cult=!state.cult;cultToggle.setAttribute('aria-pressed',String(state.cult));refreshRecs();};}
 
-const brainRange=document.getElementById('brainRange'), brainLabel=document.getElementById('brainLabel');
-/* 燒腦 slider：拖緊嗰陣只更新標籤，停低 250ms 先重新整理推薦，唔好拖緊嗰陣瘋狂 render；
- * 放手嗰陣 change 事件即時 render 一次。 */
-let brainTimer=null;
-brainRange.addEventListener('input',()=>{
-  state.brain=+brainRange.value;
-  brainLabel.textContent=state.brain<33?"輕鬆為主":state.brain<66?"輕鬆與思考平衡":"偏燒腦";
-  clearTimeout(brainTimer);brainTimer=setTimeout(refreshRecs,250);
-});
-brainRange.addEventListener('change',()=>{clearTimeout(brainTimer);refreshRecs();});
-
 /* 語言篩選：大部分 2017 年或以前的電影有語言資料（國語／日文／韓文／英文／法文／德文等，
  * 香港本地用法，用「文」不用「語」），可以篩選；IMDb title.basics 本身無語言欄位，已按 TMDB
  * 的 imdb_id 補回；2018 年之後的新片語言唔用 title.akas 補（驗證準確率太低，見上面），
@@ -769,7 +750,10 @@ function scoreMovie(m){
   if(state.mood==='cry' && (TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))))s+=200;
   if(state.mood==="any")s+=20;
   if(m.with.includes(state.with))s+=18;
-  if(state.mood!=='cry')s+= 60 - Math.abs(m.brain-state.brain)*0.6; /* 燒腦接近度權重加大：滑桿拉到全程燒腦時，50 分片同 90 分片差 24 分，唔會再俾評分／隨機蓋過 */ /* 想喊一場唔計燒腦接近度（中性，唔加唔減），滑桿同時隱藏 */
+  /* 燒腦程度由心情決定（2026-12-14 用戶指示刪走進度條）：想燒腦目標指數約 85、
+   * 想放鬆目標約 25，其他心情（包括想喊一場）中性唔計燒腦分。卡上／詳情燒腦指數保留顯示。 */
+  if(state.mood==='brain')s+= 60 - Math.abs(m.brain-85)*0.6;
+  else if(state.mood==='relax')s+= 60 - Math.abs(m.brain-25)*0.6;
   if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
   if(m.rating!=null)s+= (m.rating-6.5)*4;
   /* 音樂會／演奏會／棟篤笑／歌舞舞台等唔算嚴格意義電影，推薦時排後啲
@@ -790,12 +774,12 @@ function scoreMovie(m){
   return s;
 }
 /* 換一批唔重複（2026-12-11 修訂）：記住喺今次篩選條件下已經推過嘅片，換批時唔會再推同一部；
- * 轉咗心情／時間／燒腦／同行者／類別／地區／語言／題材，條件唔同咗就會由頭計過；
+ * 轉咗心情／時間／同行者／類別／地區／語言／題材，條件唔同咗就會由頭計過；
  * 如果呢個組合得返唔夠 3 部未推過，就由頭再推一次，並彈提示話你知。 */
 let shownIds=new Set();
 let shownSig='';
 let poolReset=false;
-function filterSig(){ return [state.mood,state.time,state.brain,state.with,[...state.genres].sort().join(','),state.lang,state.region,state.rating,state.year,state.lgbtq,state.cult].join('|'); }
+function filterSig(){ return [state.mood,state.time,state.with,[...state.genres].sort().join(','),state.lang,state.region,state.rating,state.year,state.lgbtq,state.cult].join('|'); }
 function getRecommendations(){
   if(!MOVIES.length)return [];
   const sig=filterSig();
@@ -824,10 +808,10 @@ function getRecommendations(){
       const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
       if(filtered.length>=6)pool=filtered;
     }
-    /* 滑桿去到極端時先篩走唔啱程度嘅片：全程燒腦只推燒腦指數 65+，完全放空只推 40 以下（唔夠 6 部就唔篩） */
-    if(state.mood!=='cry' && state.brain>=80){
+    /* 燒腦程度由心情決定：想燒腦只推燒腦指數 65+，想放鬆只推 40 以下（唔夠 6 部就唔篩） */
+    if(state.mood==='brain'){
       const f=pool.filter(m=>m.brain>=65); if(f.length>=6)pool=f;
-    } else if(state.mood!=='cry' && state.brain<=20){
+    } else if(state.mood==='relax'){
       const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
     }
     if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 唔夠 6 部先放寬時間 */
@@ -995,7 +979,7 @@ function metaChips(m){
 function renderCards(){
   const recs=getRecommendations();
   const cards=document.getElementById('cards');
-  document.getElementById('resultSub').textContent=state.mood==='cry'?`根據「${moodText[state.mood]} + ${timeText[state.time]}」為你配對`:`根據「${moodText[state.mood]} + ${timeText[state.time]} + ${state.brain<33?'輕鬆為主':state.brain<66?'平衡':'偏燒腦'}」為你配對`;
+  document.getElementById('resultSub').textContent=`根據「${moodText[state.mood]} + ${timeText[state.time]}」為你配對`;
   document.getElementById('emptyState').style.display=recs.length?'none':'block';
   const labels=["今晚首選","第二選擇","第三選擇","第四選擇","第五選擇","驚喜之選"];
   cards.innerHTML=recs.map((m,i)=>`
@@ -1113,7 +1097,7 @@ window.openDetail=function(id,fromRec){
   if(!dlg.open)dlg.showModal();
 };
 document.getElementById('closeDialog').onclick=()=>document.getElementById('detailDialog').close();
-document.getElementById('advToggle').addEventListener('click',function(){var p=this.closest('.panel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'收起篩選 ▴':'更多篩選（燒腦／同伴／類別／地區／語言／評分／年份）▾'});
+document.getElementById('advToggle').addEventListener('click',function(){var p=this.closest('.panel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'收起篩選 ▴':'更多篩選（同伴／類別／地區／語言／評分／年份）▾'});
   document.getElementById('recommendBtn').onclick=()=>{if(!MOVIES.length)return;state.seed++;renderCards();showToast('已按你嘅心情重新配對 6 部');document.getElementById('resultTitle').scrollIntoView({behavior:'smooth',block:'start'});};
 function doShuffle(){ if(!MOVIES.length)return; state.seed+=3; renderCards(); showToast(poolReset?'呢個組合已經推完一圈，由頭再推一次':'換咗一批俾你，之前推過嘅唔會再出現'); }
 document.getElementById('shuffleBtn').onclick=doShuffle;
