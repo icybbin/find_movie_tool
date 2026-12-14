@@ -824,13 +824,16 @@ function titleSub(m){
   if(d!==m.title)return m.title;
   return (m.en&&m.en!==m.title)?m.en:'';
 }
-/* 外國片副副標題：中譯、台譯（冇就省略，同主/副標題重複唔顯示） */
+/* 外國片副副標題：所有未做主標題嘅中港台譯名都要顯示（冇就省略，同主/副標題重複唔顯示）；
+ * title 欄中文主片名都算中譯（如《I Can Speak》主標題台譯「花漾奶奶秀英文」，
+ * 副副標題要出「中譯：我能説」），保證中港台譯名盡可能齊全顯示。 */
 function altTitleText(m){
   const regions=splitVals(m.region);
   if(regions.some(r=>['中國','香港','台灣'].includes(r)))return '';
   const shown=new Set([displayTitle(m),titleSub(m)].filter(Boolean));
   const parts=[];
-  [['中譯',m.t_cn],['台譯',m.t_tw]].forEach(([label,v])=>{
+  [['中譯',m.t_cn],['港譯',m.t_hk],['台譯',m.t_tw],
+   ['中譯',m.title&&/[\u4e00-\u9fff]/.test(m.title)?m.title:null]].forEach(([label,v])=>{
     if(v && !shown.has(v)){shown.add(v);parts.push(label+'：'+v);}
   });
   return parts.join('　');
