@@ -884,7 +884,7 @@ function renderCards(){
       <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
         ${m.poster?`<img class="poster-img" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()">`:''}
         <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score">${m.year} · ${m.dur} 分鐘</span></div>
-        <div class="poster-title"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}${altTitleText(m)?`<small>${altTitleText(m)}</small>`:''}</div>
+        <div class="poster-title"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}</div>
       </div>
       <div class="card-body">
         <div class="meta">${metaChips(m)}</div>
@@ -952,7 +952,7 @@ function renderLib(){
   document.getElementById('libGrid').innerHTML=shown.map(m=>`
     <button class="mini" onclick="openDetail(${m.id})">
       <div class="mini-top" style="background:${m.color}"></div>
-      <b>${displayTitle(m)}</b><span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}${displayTitle(m)!==m.title?` · ${m.title}`:''}</span>
+      <b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}<span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
       <p>${m.desc}</p>
     </button>`).join('') || '<div class="empty">搵唔到符合嘅電影，試吓改類別或者搜尋字。</div>';
   const more=document.getElementById('libMore');
