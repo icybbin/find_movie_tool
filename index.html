@@ -741,8 +741,12 @@ function scoreMovie(m){
    * 用戶主動揀動畫類別或中國地區時唔扣。 */
   if(m.genres.includes('動畫') && !state.genres.has('動畫'))s-=1;
   if(splitVals(m.region).includes('中國') && state.region!=='中國')s-=1;
-  /* 隨機種子每次開頁唔同，同一組選項每次出嘅 6 部都會有變化，唔會次次一樣 */
-  s+= (((m.id*2654435761 + state.seed*40503)>>>0)%40);
+  /* 隨機種子每次開頁唔同（2026-12-14 修正）：舊寫法係全體加同一常數再 %40，
+   * 每部片 jitter 相對差幾乎唔變，頭位次次都係嗰幾部。改用 hash 混合 id 同 seed，
+   * 每部片嘅隨機分每次開頁都重新洗牌。 */
+  let h=((m.id*2654435761)>>>0) ^ ((state.seed*40503)>>>0);
+  h=Math.imul(h^(h>>>15),2246822519)>>>0; h^=h>>>13;
+  s+= h%40;
   return s;
 }
 /* 換一批唔重複（2026-12-11 修訂）：記住喺今次篩選條件下已經推過嘅片，換批時唔會再推同一部；
@@ -799,7 +803,20 @@ function getRecommendations(){
     else exhaustedFill=true;
   }
   const ranked=pool.map(m=>({m,s:scoreMovie(m)+(exhaustedFill&&!shownIds.has(m.id)?10000:0)})).sort((a,b)=>b.s-a.s);
-  const top=ranked.slice(0,5).map(x=>x.m);
+  /* 首頁隨機性（2026-12-14 用戶指示）：前五部唔再固定攞頭 5 名，改由頭 40 名
+   * （分數接近、都啱心情／時間／燒腦）入面隨機抽 5 部，再按分數排標籤次序，
+   * 每次打開都唔同。推完一圈補位（exhaustedFill）時維持頭 5 名，保證未推過嘅優先。 */
+  let top;
+  if(exhaustedFill||ranked.length<=5){
+    top=ranked.slice(0,5).map(x=>x.m);
+  } else {
+    const cand=ranked.slice(0,40).slice();
+    const picked=[];
+    while(picked.length<5&&cand.length){
+      picked.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
+    }
+    top=picked.sort((a,b)=>b.s-a.s).map(x=>x.m);
+  }
   /* 驚喜之選（第 6 部）：評分人數少但評分高嘅冷門好片——票數 300–4,999、評分 >=7.5，
    * 而且票數必須少過前五部入面最少嗰部，保證係六部入面評分人數最少；
    * 前五部最少票數 <=300 令候選太少時放寬下限至 50 票；再冇先用返第 6 名。 */
@@ -811,7 +828,7 @@ function getRecommendations(){
   let surprisePool=pickSurprise(300);
   if(!surprisePool.length)surprisePool=pickSurprise(50);
   const surprise=surprisePool.length?surprisePool[Math.floor(Math.random()*surprisePool.length)]:null;
-  const sixth=surprise?surprise.m:ranked[5].m;
+  const sixth=surprise?surprise.m:ranked.find(x=>!topIds.has(x.m.id)).m;
   sixth._isSurprise=!!surprise;
   top.push(sixth);
   if(exhaustedFill)shownIds.clear(); /* 推完一圈，呢批開始計新一圈 */
