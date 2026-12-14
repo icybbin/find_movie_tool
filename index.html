@@ -90,7 +90,8 @@
   .score{background:rgba(0,0,0,.35);backdrop-filter:blur(6px);padding:6px 8px;border-radius:999px;font-size:12px;font-weight:700}
   .poster-title{position:relative;z-index:1}
   .poster-title b{font-family:"Noto Serif TC",serif;font-size:22px;line-height:1.05;display:block}
-  .poster-title span{font-size:12px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+  .poster-title span{font-size:12px;opacity:.85;letter-spacing:.06em;text-transform:uppercase;display:block;margin-top:2px}
+  .poster-title small{font-size:11px;opacity:.75;display:block;margin-top:2px}
   .card-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
   .meta{display:flex;flex-wrap:wrap;gap:6px}
   .meta span{font-size:12px;background:var(--surface2);padding:5px 7px;border-radius:999px}
@@ -803,7 +804,7 @@ function displayTitle(m){
   if(regions.includes('香港'))order=['t_hk','title'];
   else if(regions.includes('台灣'))order=['t_tw','title','t_hk','t_cn'];
   else if(regions.includes('中國'))order=['title','t_cn','t_hk','t_tw'];
-  else order=['t_hk','title','t_cn','t_tw'];
+  else order=['t_hk','t_cn','t_tw','title']; /* 外國片：港譯 > 中譯 > 台譯 > 中文主片名，都冇先英文原名 */
   for(const k of order){
     const v=k==='title'?m.title:m[k];
     if(v&&/[\u4e00-\u9fff]/.test(v))return v;
@@ -823,12 +824,26 @@ function titleSub(m){
   if(d!==m.title)return m.title;
   return (m.en&&m.en!==m.title)?m.en:'';
 }
+/* 外國片副副標題：中譯、台譯（冇就省略，同主/副標題重複唔顯示） */
+function altTitleText(m){
+  const regions=splitVals(m.region);
+  if(regions.some(r=>['中國','香港','台灣'].includes(r)))return '';
+  const shown=new Set([displayTitle(m),titleSub(m)].filter(Boolean));
+  const parts=[];
+  [['中譯',m.t_cn],['台譯',m.t_tw]].forEach(([label,v])=>{
+    if(v && !shown.has(v)){shown.add(v);parts.push(label+'：'+v);}
+  });
+  return parts.join('　');
+}
 /* 譯名（2026-12-11 新增，格式同日修訂）：短標籤緊湊顯示，例如「中譯：xx　港譯：xx　台譯：xx　英譯：xx」，
  * 只顯示有嘅，同主片名、顯示標題同 en 都唔同嘅先顯示，同一譯名唔重複顯示。
  * 香港電影只顯示港譯同英譯，唔顯示中譯／台譯（數據保留俾搜尋用）；
  * 其他電影次序：本地譯名排先（台灣電影台譯第一、中國電影中譯第一），
  * 其餘按中譯／港譯／台譯／英譯次序。 */
 function translationRow(m){
+  const alt=altTitleText(m);
+  if(alt)return `<p style="font-size:13px;color:var(--muted);margin:0 0 12px">${alt}</p>`;
+  if(!splitVals(m.region).some(r=>['中國','香港','台灣'].includes(r)))return '';
   const shown=new Set([m.title,displayTitle(m),(m.en||'').trim()].filter(Boolean));
   const parts=[];
   const regions=splitVals(m.region);
@@ -864,7 +879,7 @@ function renderCards(){
       <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
         ${m.poster?`<img class="poster-img" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()">`:''}
         <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score">${m.year} · ${m.dur} 分鐘</span></div>
-        <div class="poster-title">${titleSub(m)?`<span>${titleSub(m)}</span>`:''}<b>${displayTitle(m)}</b></div>
+        <div class="poster-title"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}${altTitleText(m)?`<small>${altTitleText(m)}</small>`:''}</div>
       </div>
       <div class="card-body">
         <div class="meta">${metaChips(m)}</div>
