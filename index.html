@@ -351,8 +351,8 @@
       <div class="chips" id="ratingChips">
         <button class="chip" data-rating="0" aria-pressed="true">不限</button>
         <button class="chip" data-rating="7" aria-pressed="false">7.0+</button>
-        <button class="chip" data-rating="7.5" aria-pressed="false">7.5+</button>
         <button class="chip" data-rating="8" aria-pressed="false">8.0+</button>
+        <button class="chip" data-rating="9" aria-pressed="false">9.0+</button>
       </div>
       <h3>年份</h3>
       <div class="chips" id="yearChips">
@@ -486,8 +486,8 @@
         <div class="chips" id="libRatingFilter" style="margin-top:8px">
           <button class="chip" data-librating="0" aria-pressed="true">評分不限</button>
           <button class="chip" data-librating="7" aria-pressed="false">7.0+</button>
-          <button class="chip" data-librating="7.5" aria-pressed="false">7.5+</button>
           <button class="chip" data-librating="8" aria-pressed="false">8.0+</button>
+          <button class="chip" data-librating="9" aria-pressed="false">9.0+</button>
         </div>
         <div class="chips" id="libYearFilter" style="margin-top:8px">
           <button class="chip" data-libyear="all" aria-pressed="true">年份不限</button>
@@ -745,7 +745,7 @@ function regionMatch(m){ if(state.region==="全部")return true; const vs=splitV
 function lgbtqMatch(m){ return !state.lgbtq || m.lgbtq===true; }
 function cultMatch(m){ return !state.cult || m.cult===true; }
 /* 評分／年份篩選（2026-12-14 新增）：左側推薦同片庫共用同一套判斷。
- * 評分：不限／7.0+／7.5+／8.0+，冇評分嘅片揀咗門檻就唔出現；
+ * 評分：不限／7.0+／8.0+／9.0+，冇評分嘅片揀咗門檻就唔出現；
  * 年份：不限／2020 後／2010 年代／2000 年代／2000 前。 */
 function ratingOk(m,min){ return !min || (m.rating!=null && m.rating>=min); }
 function yearOk(m,seg){ if(seg==="all")return true; if(seg==="2020s")return m.year>=2020; if(seg==="2010s")return m.year>=2010&&m.year<=2019; if(seg==="2000s")return m.year>=2000&&m.year<=2009; return m.year<2000; }
