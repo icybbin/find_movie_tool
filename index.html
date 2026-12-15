@@ -6,14 +6,14 @@
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
 <title>揀戲推薦工具 — 今晚睇咩好？</title>
-<meta name="description" content="按心情、時間同類別，喺 57,781 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="description" content="按心情、時間同類別，喺 58,677 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:title" content="揀戲推薦工具 — 今晚睇咩好？"/>
-<meta property="og:description" content="按心情、時間同類別，喺 57,781 部電影入面幫你揀今晚睇咩好。"/>
+<meta property="og:description" content="按心情、時間同類別，喺 58,677 部電影入面幫你揀今晚睇咩好。"/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="揀戲推薦工具 — 今晚睇咩好？"/>
-<meta name="twitter:description" content="按心情、時間同類別，喺 57,781 部電影入面幫你揀今晚睇咩好。"/>
+<meta name="twitter:description" content="按心情、時間同類別，喺 58,677 部電影入面幫你揀今晚睇咩好。"/>
 <meta name="twitter:image" content="https://icybbin.github.io/find_movie_tool/icon-512-v2.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@
   .card-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
   .meta{display:flex;flex-wrap:wrap;gap:6px}
   .meta span{font-size:12px;background:var(--surface2);padding:5px 7px;border-radius:999px}
-  .desc{font-size:14px;line-height:1.65;color:var(--ink);margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  .desc{font-size:14px;line-height:1.65;color:var(--ink);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .why{background:#fff7e6;border:1px solid #ffe1a8;color:#5c3d00;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.6}
   @media (prefers-color-scheme: dark){.why{background:#2a2110;border-color:#4a3812;color:#ffd98a}}
   .why b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
@@ -143,7 +143,7 @@
   .mini-poster{width:100%;max-width:100%;min-width:0;height:100%;object-fit:cover;object-position:center top;display:block;background:#222}
   .mini b{font-size:15px;line-height:1.3;display:block;min-width:0;overflow-wrap:anywhere}
   .mini span{font-size:12px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
-  .mini p{min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  .mini p{min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .lib-grid .empty{grid-column:1/-1}
   .empty{border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted);background:var(--surface)}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
@@ -226,7 +226,7 @@
       <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 6 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋各地電影同獨立片，陪你度過漫漫長夜。</p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statCount">57,781</b><span>部電影</span></div>
+      <div class="stat"><b id="statCount">58,677</b><span>部電影</span></div>
       <div class="stat"><b>19</b><span>個電影類別</span></div>
       <div class="stat"><b>6</b><span>部今晚推薦</span></div>
     </div>
@@ -537,8 +537,8 @@
 <dialog id="savedDialog" aria-label="今晚清單"><div class="dialog-body"><button class="close" id="closeSavedDialog" aria-label="關閉">×</button><div id="savedContent"></div></div></dialog>
 
 <script>
-/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,781 部版本（數據分析 / 規則配對，非即時 AI）
- * 片庫由 movies.json 載入（fetch），共 57,781 部：
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 58,677 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 58,677 部：
  *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
  *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
  *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
@@ -1187,7 +1187,7 @@ window.openDetail=function(id,fromRec){
     : (m.ds==='tidf'||m.src==='tidf') ? '台灣國際紀錄片影展'
     : (m.ds==='vocus'||m.src==='vocus') ? '方格子反送中電影清單'
     : /^\d{4}年/.test(m.desc||'') ? '' : 'TMDB';
-  const descSrcNote = descSrc ? '（略作整理）' : '';
+  const descSrcNote = descSrc ? '（原文，略作截短）' : '';
   document.getElementById('dialogContent').innerHTML=`
     <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
     ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#111">`:''}
@@ -1269,7 +1269,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
    * 詳情頁唔加來源標籤；另一組係民間檔案館補返嘅 18 部已在庫電影簡介，標返民間檔案館。 */
   const USER_SYN_IDS=new Set([30065,16417,21669,27490,29625,57374,57375,57386,57389,57397,57431,57432,57438,57477,57478,57479,57480,57482]);
   const MINJIAN_SYN_IDS=new Set([20638,21106,21200,25166,26013,26549,27011,27023,27409,27991,28175,28406,28651,28776,29020,54416,57378,57483]);
-  return fetch('synopses.json',{cache:'no-cache'})
+  return fetch('synopses.json')
     .then(r=>r.ok?r.json():{})
     .catch(()=>({}))
     .then(syn=>{
@@ -1341,15 +1341,15 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   renderCards();renderLib();
   /* 補充劇情簡介分片（可選，首屏後閒置時載入，唔拖慢首屏）：
-   * synopses_extra_1..7.json 格式 {"片庫id":"簡介…"}，係 TMDB translations
+   * synopses_extra_1..6.json 格式 {"片庫id":"簡介…"}，係 TMDB translations
    * 補入（中文優先 zh-HK＞zh-TW＞zh-CN 轉繁，冇中文用英文）。
-   * 1..4 只填佔位簡介；5 係過短簡介（少於 60 字）嘅較完整版本，只覆蓋過短者（簡介收至約 50 字後唔再要求比原簡介長）；
-   * 7 係吊尾／截斷簡介嘅完整句子重寫版，覆蓋原本截斷嘅 desc；
+   * 1..4 只填佔位簡介；5 係過短簡介（少於 60 字）嘅較完整版本，只覆蓋過短者；6 係最後一批佔位簡介；
+   * 簡介保留原文完整版，主頁卡片以 CSS 只顯示四行，詳情頁顯示全文；
    * 唔覆蓋精選／用戶供／民間檔案館等已有真簡介；
    * 載入後只更新簡介文字，唔重抽推薦。冇檔案或者失敗就照常。 */
   const loadSynExtra=()=>{
     const byId=new Map(MOVIES.map(m=>[m.id,m]));
-    Promise.all([1,2,3,4,5,6,7].map(i=>fetch('synopses_extra_'+i+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))))
+    Promise.all([1,2,3,4,5,6].map(i=>fetch('synopses_extra_'+i+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
     .then(shards=>{
       let changed=0;
       shards.forEach((sh,shardIdx)=>{ if(!sh||typeof sh!=='object')return;
@@ -1357,8 +1357,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
           const val=Array.isArray(sh[k])?sh[k][0]:sh[k];
           const vsrc=Array.isArray(sh[k])?(sh[k][1]||'tmdb'):'tmdb';
           const eligible=m && val && !m.curated && m.ds!=='user' && !['minjian','tidf','vocus'].includes(m.src) &&
-            (shardIdx===6 ? (!['manual'].includes(m.src) && !['user','minjian','tidf','vocus'].includes(m.ds))
-            : shardIdx===4 ? (!['manual'].includes(m.src) && !['user','minjian','tidf','vocus'].includes(m.ds) && (m.desc||'').length<60)
+            (shardIdx===4 ? (!['manual'].includes(m.src) && !['user','minjian','tidf','vocus'].includes(m.ds) && (m.desc||'').length<60)
                         : (/^\d{4}年/.test(m.desc||'') && (m.desc||'').length<=60 && (shardIdx===5 || m.src!=='manual')));
           if(eligible){
             m.desc=val; m.ds=vsrc; changed++;
