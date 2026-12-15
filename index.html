@@ -1335,18 +1335,22 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   renderCards();renderLib();
   /* 補充劇情簡介分片（可選，首屏後閒置時載入，唔拖慢首屏）：
-   * synopses_extra_1..4.json 格式 {"片庫id":"簡介…"}，係 TMDB translations
+   * synopses_extra_1..5.json 格式 {"片庫id":"簡介…"}，係 TMDB translations
    * 補入（中文優先 zh-HK＞zh-TW＞zh-CN 轉繁，冇中文用英文）。
-   * 只填佔位簡介，唔覆蓋精選／用戶供／民間檔案館等已有真簡介；
+   * 1..4 只填佔位簡介；5 係過短簡介（少於 60 字）嘅較完整版本，只覆蓋過短者；
+   * 唔覆蓋精選／用戶供／民間檔案館等已有真簡介；
    * 載入後只更新簡介文字，唔重抽推薦。冇檔案或者失敗就照常。 */
   const loadSynExtra=()=>{
     const byId=new Map(MOVIES.map(m=>[m.id,m]));
-    Promise.all([1,2,3,4].map(i=>fetch('synopses_extra_'+i+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
+    Promise.all([1,2,3,4,5].map(i=>fetch('synopses_extra_'+i+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
     .then(shards=>{
       let changed=0;
-      shards.forEach(sh=>{ if(!sh||typeof sh!=='object')return;
+      shards.forEach((sh,shardIdx)=>{ if(!sh||typeof sh!=='object')return;
         Object.keys(sh).forEach(k=>{ const m=byId.get(+k);
-          if(m && sh[k] && /^\d{4}年/.test(m.desc||'') && (m.desc||'').length<=60 && !m.curated && m.ds!=='user' && !['manual','minjian','tidf','vocus'].includes(m.src)){
+          const eligible=m && sh[k] && !m.curated && m.ds!=='user' && !['manual','minjian','tidf','vocus'].includes(m.src) &&
+            (shardIdx<4 ? (/^\d{4}年/.test(m.desc||'') && (m.desc||'').length<=60)
+                        : ((m.desc||'').length<60 && sh[k].length>(m.desc||'').length));
+          if(eligible){
             m.desc=sh[k]; m.ds='tmdb'; changed++;
             document.querySelectorAll('[data-movie-id="'+m.id+'"] .desc').forEach(el=>{el.textContent=m.desc;});
           }});
