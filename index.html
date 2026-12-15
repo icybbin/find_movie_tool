@@ -1150,7 +1150,15 @@ if(closeSavedDialog)closeSavedDialog.onclick=()=>document.getElementById('savedD
 window.openDetail=function(id,fromRec){
   const m=MOVIES.find(x=>x.id===id); if(!m)return;
   window._detailId=id; window._detailFromRec=fromRec;
-  const descSrc = m.curated ? '' : (!/^\d{4}年/.test(m.desc) ? (m.ds==='wiki' ? 'Wikipedia' : 'TMDB') : '');
+  /* 簡介來源標籤：用戶提供／手動新增嘅簡介唔加標籤；民間檔案館、TIDF、方格子標返正確來源，
+   * 唔好一律寫 TMDB。已知來源要排喺佔位判定之前，因為有真簡介以年份開頭。 */
+  const descSrc = (m.curated||m.ds==='user'||m.src==='manual') ? ''
+    : m.ds==='wiki' ? 'Wikipedia'
+    : (m.ds==='minjian'||m.src==='minjian') ? '民間檔案館'
+    : (m.ds==='tidf'||m.src==='tidf') ? '台灣國際紀錄片影展'
+    : (m.ds==='vocus'||m.src==='vocus') ? '方格子反送中電影清單'
+    : /^\d{4}年/.test(m.desc||'') ? '' : 'TMDB';
+  const descSrcNote = (descSrc==='TMDB'||descSrc==='Wikipedia') ? '（原文，略作截短）' : '';
   document.getElementById('dialogContent').innerHTML=`
     <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
     ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#111">`:''}
@@ -1159,7 +1167,7 @@ window.openDetail=function(id,fromRec){
     <div class="meta" style="margin-bottom:12px">${metaChips(m)}</div>
     ${translationRow(m)}
     <p style="line-height:1.7">${m.desc}</p>
-    ${descSrc?`<p style="font-size:12px;color:var(--muted);margin:-4px 0 0">劇情簡介來源：${descSrc}（原文，略作截短）</p>`:''}
+    ${descSrc?`<p style="font-size:12px;color:var(--muted);margin:-4px 0 0">劇情簡介來源：${descSrc}${descSrcNote}</p>`:''}
     <div class="why"><b>推薦理由</b>${buildWhy(m,fromRec)}</div>
     <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
     <button class="btn primary" style="width:100%;margin-top:8px" onclick="toggleSave(${m.id},this);document.getElementById('detailDialog').close()">${saved.has(m.id)?'從清單移除':'加入今晚清單'}</button>
@@ -1227,7 +1235,11 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
     })
     .then(()=>{
   /* 劇情簡介補充（可選）：synopses.json 格式 {"tt0109830":"簡介…"} 或 {"12345":"簡介…"}（片庫 id），
-   * 只覆蓋佔位簡介（「20XX年…」格式）；冇呢個檔案或者載入失敗就照常，唔影響主功能。 */
+   * 只覆蓋佔位簡介（「20XX年…」格式）；冇呢個檔案或者載入失敗就照常，唔影響主功能。
+   * 來源唔好一律當 TMDB：以下 id 係用戶提供嘅香港紀錄片簡介（2026-12-15 凌晨 15 部＋香港三部曲），
+   * 詳情頁唔加來源標籤；另一組係民間檔案館補返嘅 18 部已在庫電影簡介，標返民間檔案館。 */
+  const USER_SYN_IDS=new Set([21669,27490,29625,57374,57375,57386,57389,57397,57431,57432,57438,57477,57478,57479,57480,57482]);
+  const MINJIAN_SYN_IDS=new Set([20638,21106,21200,25166,26013,26549,27011,27023,27409,27991,28175,28406,28651,28776,29020,54416,57378,57483]);
   return fetch('synopses.json')
     .then(r=>r.ok?r.json():{})
     .catch(()=>({}))
@@ -1236,7 +1248,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
         MOVIES.forEach(m=>{
           if(/^\d{4}年/.test(m.desc||'')){
             const hit=(m.tconst&&syn[m.tconst])||syn[m.id];
-            if(hit){m.desc=hit;m.ds='tmdb';}
+            if(hit){m.desc=hit;m.ds=USER_SYN_IDS.has(m.id)||m.src==='manual'?'user':MINJIAN_SYN_IDS.has(m.id)?'minjian':(m.src==='tidf'||m.src==='vocus'||m.src==='minjian')?m.src:'tmdb';}
           }
         });
       }
