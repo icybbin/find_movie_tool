@@ -623,7 +623,7 @@ function applySearch(q){
 if(libSearch){libSearch.addEventListener('input',()=>applySearch(libSearch.value));}
 let suggestIndex=null;
 function buildSuggestIndex(){
-  suggestIndex=MOVIES.map(m=>[m,[m.title,m.en,m.t_cn,m.t_hk,m.t_tw,m.t_jp].filter(Boolean).map(s=>s.toLowerCase())]);
+  suggestIndex=MOVIES.map(m=>[m,[m.title,m.en,m.t_cn,m.t_hk,m.t_tw,m.t_jp,m.t_kr].filter(Boolean).map(s=>s.toLowerCase())]);
 }
 function findSuggestions(q){
   if(!MOVIES.length)return [];
@@ -983,7 +983,7 @@ function altTitleText(m){
   if(!isForeignDisplay(m))return '';
   const shown=new Set([displayTitle(m),titleSub(m)].filter(Boolean));
   const parts=[];
-  [['中譯',m.t_cn],['港譯',m.t_hk],['台譯',m.t_tw],['日文名',m.t_jp],
+  [['中譯',m.t_cn],['港譯',m.t_hk],['台譯',m.t_tw],['日文名',m.t_jp],['韓文名',m.t_kr],
    ['中譯',m.title&&/[\u4e00-\u9fff]/.test(m.title)?m.title:null]].forEach(([label,v])=>{
     if(v && !shown.has(v)){shown.add(v);parts.push(label+'：'+v);}
   });
@@ -1003,7 +1003,7 @@ function translationRow(m){
   const regions=splitVals(m.region);
   let entries=regions.includes('香港')
     ? [["港譯",m.t_hk],["英譯",m.t_en]]
-    : [["中譯",m.t_cn],["港譯",m.t_hk],["台譯",m.t_tw],["英譯",m.t_en],["日文名",m.t_jp]];
+    : [["中譯",m.t_cn],["港譯",m.t_hk],["台譯",m.t_tw],["英譯",m.t_en],["日文名",m.t_jp],["韓文名",m.t_kr]];
   const localLabel=regions.includes('香港')?'港譯':regions.includes('台灣')?'台譯':regions.includes('中國')?'中譯':null;
   if(localLabel)entries=[...entries.filter(([label])=>label===localLabel),...entries.filter(([label])=>label!==localLabel)];
   entries.forEach(([label,v])=>{
@@ -1060,7 +1060,7 @@ function libList(){
   if(libRating)list=list.filter(m=>ratingOk(m,libRating));
   if(libYear!=="all")list=list.filter(m=>yearOk(m,libYear));
   if(libQuery){
-    list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+(m.t_jp||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
+    list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+(m.t_jp||"")+" "+(m.t_kr||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
     /* 搜尋結果按相關度排（2026-12-11 新增）：片名／譯名完全等於搜尋字嘅排先，
      * 其次開頭配對，再按評分人數由高至低。之前跟片庫原有次序，搜「搏擊俱樂部」
      * 會先見到台譯同名嘅 Female Fight Club（2017，冇海報），以為同 Fight Club
@@ -1068,7 +1068,7 @@ function libList(){
      * 冇搜尋字嗰陣唔排序，維持片庫原有次序。 */
     const q=libQuery;
     const rank=m=>{
-      const fields=[m.title,m.en,m.t_cn,m.t_hk,m.t_tw,m.t_en,m.t_jp].filter(Boolean).map(s=>s.toLowerCase());
+      const fields=[m.title,m.en,m.t_cn,m.t_hk,m.t_tw,m.t_en,m.t_jp,m.t_kr].filter(Boolean).map(s=>s.toLowerCase());
       if(fields.some(f=>f===q))return 0;
       if(fields.some(f=>f.startsWith(q)))return 1;
       return 2;
@@ -1304,7 +1304,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
         Object.keys(custom).forEach(k=>{if(custom[k])byKey[norm(k)]=custom[k];});
         if(Object.keys(byKey).length){
           MOVIES.forEach(m=>{
-            const names=[m.title,m.en,m.t_hk,m.t_cn,m.t_tw,m.t_en,m.t_jp].filter(Boolean);
+            const names=[m.title,m.en,m.t_hk,m.t_cn,m.t_tw,m.t_en,m.t_jp,m.t_kr].filter(Boolean);
             for(const n of names){
               const hit=byKey[norm(n+' ('+m.year+')')]||byKey[norm(n)];
               if(hit){m.poster=hit;break;}
