@@ -635,7 +635,7 @@ function setupAutocomplete(input){
       const btn=document.createElement('button');
       btn.type='button'; btn.className='suggest-item';
       const name=document.createElement('span'); name.textContent=displayTitle(m);
-      const meta=document.createElement('small'); meta.textContent=`${m.year}${m.region&&m.region!=="未知"?` · ${m.region}`:''}`;
+      const meta=document.createElement('small'); meta.textContent=`(${m.year})${m.region&&m.region!=="未知"?` · ${m.region}`:''}`;
       btn.appendChild(name); btn.appendChild(meta);
       btn.addEventListener('click',()=>{hide();openDetail(m.id);});
       box.appendChild(btn);
@@ -944,6 +944,8 @@ function titleSub(m){
   if(d!==m.title)return m.title;
   return (m.en&&m.en!==m.title)?m.en:'';
 }
+/* 英文名+年份統一格式：Flipped (2010)，年份括號包住，唔好黐埋（2026-12-15 用戶要求，所有展示適用） */
+function subYear(m){const sub=titleSub(m);return sub?`${sub} (${m.year})`:`${m.year}`;}
 /* 外國片副副標題：所有未做主標題嘅中港台譯名都要顯示（冇就省略，同主/副標題重複唔顯示）；
  * title 欄中文主片名都算中譯（如《I Can Speak》主標題台譯「花漾奶奶秀英文」，
  * 副副標題要出「中譯：我能説」），保證中港台譯名盡可能齊全顯示。 */
@@ -1001,7 +1003,7 @@ function renderCards(){
       <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
         ${m.poster?`<img class="poster-img" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()">`:''}
         <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score"><span class="yr">${m.year}</span><span class="dot"> · </span><span class="dur">${m.dur} 分鐘</span></span></div>
-        <div class="poster-title"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}</div>
+        <div class="poster-title"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${subYear(m)}</span>`:''}</div>
       </div>
       <div class="card-body">
         <div class="meta">${metaChips(m)}</div>
@@ -1081,7 +1083,7 @@ function renderLib(){
   document.getElementById('libGrid').innerHTML=shown.map(m=>`
     <button class="mini" onclick="openDetail(${m.id})">
       <div class="mini-top" style="background:${m.color}"></div>
-      <b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}<span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
+      <b>${displayTitle(m)}</b><span>${subYear(m)} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
       <p>${m.desc}</p>
     </button>`).join('') || '<div class="empty">搵唔到符合嘅電影，試吓改類別或者搜尋字。</div>';
   const more=document.getElementById('libMore');
@@ -1105,7 +1107,7 @@ function renderSavedList(){
   box.innerHTML=`<h3>今晚清單 · ${items.length} 部</h3><p style="color:var(--muted);margin:0;font-size:13px">慢慢揀，今晚睇邊部好。</p><div class="saved-list">`+items.map(m=>`
     <div class="saved-item">
       ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;saved-thumb&quot; style=&quot;background:${m.color}&quot;></div>'">`:`<div class="saved-thumb" style="background:${m.color}"></div>`}
-      <div class="saved-info"><b>${displayTitle(m)}</b>${titleSub(m)?`<span>${titleSub(m)}</span>`:''}<span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span></div>
+      <div class="saved-info"><b>${displayTitle(m)}</b><span>${subYear(m)} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span></div>
       <div class="saved-actions"><button class="btn" onclick="document.getElementById('savedDialog').close();openDetail(${m.id})">睇詳情</button><button class="btn" onclick="toggleSave(${m.id},this)">移除</button></div>
     </div>`).join('')+`</div>`;
 }
@@ -1126,7 +1128,7 @@ window.openDetail=function(id,fromRec){
     <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
     ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#111">`:''}
     <h3>${displayTitle(m)}</h3>
-    <p style="color:var(--muted);margin:0 0 12px">${titleSub(m)?titleSub(m)+' · ':''}${m.year} · ${m.dur} 分鐘${m.region&&m.region!=="未知"?` · ${m.region}`:''} · ${m.lang==="未知"?"語言未知":m.lang}</p>
+    <p style="color:var(--muted);margin:0 0 12px">${subYear(m)} · ${m.dur} 分鐘${m.region&&m.region!=="未知"?` · ${m.region}`:''} · ${m.lang==="未知"?"語言未知":m.lang}</p>
     <div class="meta" style="margin-bottom:12px">${metaChips(m)}</div>
     ${translationRow(m)}
     <p style="line-height:1.7">${m.desc}</p>
