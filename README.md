@@ -136,44 +136,26 @@ python3 -m http.server 8000
 
 ## 視覺效果
 1. 電腦版主頁面（1）
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/470ec8e1-77cc-4b02-9bce-6cfd21a6ef1a" />
+<img alt="image" src="https://github.com/user-attachments/assets/470ec8e1-77cc-4b02-9bce-6cfd21a6ef1a" />
 
 2. 電腦版主頁面（2）
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/0a86dd22-0bd5-4d45-aacc-218f76cf3348" />
+<img alt="image" src="https://github.com/user-attachments/assets/0a86dd22-0bd5-4d45-aacc-218f76cf3348" />
 
 3. 電腦版主頁面（3）
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/1d59672e-07ee-4442-988f-2dd8e09e9317" />
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/35ff6dfe-44b5-4b57-9b43-524eb7f0b009" />
+<img alt="image" src="https://github.com/user-attachments/assets/1d59672e-07ee-4442-988f-2dd8e09e9317" />
+<img alt="image" src="https://github.com/user-attachments/assets/35ff6dfe-44b5-4b57-9b43-524eb7f0b009" />
 
 4. 電腦版影片詳情頁頁面
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/13601678-195a-4f96-b8a7-8acee664e1b5" />
+<img alt="image" src="https://github.com/user-attachments/assets/13601678-195a-4f96-b8a7-8acee664e1b5" />
 
 5. 電腦版網頁底部
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/22796860-a86f-491c-a16e-ab8871c70585" />
+<img alt="image" src="https://github.com/user-attachments/assets/22796860-a86f-491c-a16e-ab8871c70585" />
 
---
+### 手機版
 
-1. 手機版主頁面（1）
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/8b04a327-2d1d-44ce-a9f5-e999e0bbe5a9" />
-
-2. 手機版主頁面（2）
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/896527b1-5eea-4aed-a1b8-7761488bda3e" />
-
-3. 手機版主頁面（3）
-<img width="920" height="2048" alt="image" src="https://github.com/user-attachments/assets/97e58974-f808-4e4d-bd81-a6e91fca0cc1" />
-
-4. 手機版片名港譯設置
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/ebd12158-b4a4-4a2e-ad4a-4e7f2236d9be" />
-
-5. 手機版片名英文設置
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/de8b45d0-0f2b-4365-a254-72e6fd66eb9b" />
-
-6. 手機版今晚清單頁面
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/63c913e0-da54-487a-9127-35c004feecf0" />
-
-7. 手機版全部片庫（1）
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/fbc0c19d-bcbf-44d4-9cbd-676f5e4bf506" />
-
-8. 手機版全部片庫（2）
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/bf9d2e34-2ed6-4713-96cd-2f8e2c9ba55b" />
-
+<table>
+<tr><td align="center" valign="top"><b>手機版主頁面（1）</b><br><img width="300" alt="手機版主頁面（1）" src="https://github.com/user-attachments/assets/8b04a327-2d1d-44ce-a9f5-e999e0bbe5a9" /></td><td align="center" valign="top"><b>手機版主頁面（2）</b><br><img width="300" alt="手機版主頁面（2）" src="https://github.com/user-attachments/assets/896527b1-5eea-4aed-a1b8-7761488bda3e" /></td></tr>
+<tr><td align="center" valign="top"><b>手機版主頁面（3）</b><br><img width="300" alt="手機版主頁面（3）" src="https://github.com/user-attachments/assets/97e58974-f808-4e4d-bd81-a6e91fca0cc1" /></td><td align="center" valign="top"><b>手機版片名港譯設置</b><br><img width="300" alt="手機版片名港譯設置" src="https://github.com/user-attachments/assets/ebd12158-b4a4-4a2e-ad4a-4e7f2236d9be" /></td></tr>
+<tr><td align="center" valign="top"><b>手機版片名英文設置</b><br><img width="300" alt="手機版片名英文設置" src="https://github.com/user-attachments/assets/de8b45d0-0f2b-4365-a254-72e6fd66eb9b" /></td><td align="center" valign="top"><b>手機版今晚清單頁面</b><br><img width="300" alt="手機版今晚清單頁面" src="https://github.com/user-attachments/assets/63c913e0-da54-487a-9127-35c004feecf0" /></td></tr>
+<tr><td align="center" valign="top"><b>手機版全部片庫（1）</b><br><img width="300" alt="手機版全部片庫（1）" src="https://github.com/user-attachments/assets/fbc0c19d-bcbf-44d4-9cbd-676f5e4bf506" /></td><td align="center" valign="top"><b>手機版全部片庫（2）</b><br><img width="300" alt="手機版全部片庫（2）" src="https://github.com/user-attachments/assets/bf9d2e34-2ed6-4713-96cd-2f8e2c9ba55b" /></td></tr>
+</table>
