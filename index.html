@@ -328,8 +328,8 @@
         <button class="chip" data-region="其他地區" aria-pressed="false">其他地區</button>
       </div>
 
-      <h3>語言</h3>
-      <div class="chips" id="langChips">
+      <h3>語言 <span style="font-weight:400;color:var(--muted);font-size:13px">可多選，唔揀 = 全部</span></h3>
+      <div class="chips" id="langChips" title="語言可多選">
         <button class="chip" data-lang="all" aria-pressed="true">語言不限</button>
         <button class="chip" data-lang="國語" aria-pressed="false">國語</button>
         <button class="chip" data-lang="廣東話" aria-pressed="false">廣東話</button>
@@ -368,7 +368,7 @@
         <button class="chip" data-lang="台語" aria-pressed="false">台語</button>
         <button class="chip" data-lang="其他語言" aria-pressed="false">其他語言</button>
       </div>
-      <p class="hint">地區可以多選，任一地區符合就篩得到。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
+      <p class="hint">類別、地區、語言都可以多選，任一符合就篩得到，再撳一次取消。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
 
       <h3>評分</h3>
       <div class="chips" id="ratingChips">
@@ -409,8 +409,8 @@
       <div id="emptyState" class="empty" style="display:none;margin-top:14px">呢個組合暫時冇片完全啱晒，試吓放寬時間到「幾長都得」，或者取消類別、地區、同性題材、Cult 片選擇。</div>
 
       <section class="library">
-        <div class="lib-head"><h2>全部片庫 · 按類別搵</h2><span class="pill" id="libCount"></span></div>
-        <div class="chips" id="libFilter" style="margin-top:12px"></div>
+        <div class="lib-head"><h2>全部片庫 · 按類別搵 <span style="font-weight:400;color:var(--muted);font-size:13px">類別／地區／語言可多選</span></h2><span class="pill" id="libCount"></span></div>
+        <div class="chips" id="libFilter" style="margin-top:12px" title="類別可多選"></div>
         <div class="chips lib-sep" id="libRegionFilter" title="地區可多選">
           <button class="chip" data-libregion="全部" aria-pressed="true">全部地區</button>
         <button class="chip" data-libregion="香港" aria-pressed="false">香港</button>
@@ -468,7 +468,7 @@
         <button class="chip" data-libregion="愛沙尼亞" aria-pressed="false">愛沙尼亞</button>
         <button class="chip" data-libregion="其他地區" aria-pressed="false">其他地區</button>
         </div>
-        <div class="chips lib-sep" id="libLangFilter">
+        <div class="chips lib-sep" id="libLangFilter" title="語言可多選">
           <button class="chip" data-liblang="all" aria-pressed="true">語言不限</button>
           <button class="chip" data-liblang="國語" aria-pressed="false">國語</button>
           <button class="chip" data-liblang="廣東話" aria-pressed="false">廣東話</button>
@@ -575,13 +575,13 @@ let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片�
 let EROTIC=new Set(); /* 情色片（erotic_ids.json，片庫 id；TMDB softcore 關鍵字核對，2026-12-15 用戶指示）：唔搜尋唔出現喺推薦，片庫瀏覽排最後，搜尋先搵得到 */
 function isErotic(m){ return EROTIC.has(m.id) || m.genres.includes('情色') || m.genres.includes('成人'); }
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
-let state={mood:"relax",time:120,with:"solo",genres:new Set(),lang:"all",regions:new Set(),rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
+let state={mood:"relax",time:120,with:"solo",genres:new Set(),langs:new Set(),regions:new Set(),rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
 try{ const _sv=JSON.parse(localStorage.getItem('savedMovies')||'[]'); if(Array.isArray(_sv))saved=new Set(_sv.filter(x=>Number.isFinite(x))); }catch(e){}
 function persistSaved(){ try{ localStorage.setItem('savedMovies',JSON.stringify([...saved])); }catch(e){} }
-let libGenre="全部";
+let libGenres=new Set(); /* 片庫類別可多選（2026-12-15 用戶要求）：空集合 = 全部，任一所選類別／特別題材符合即顯示 */
 let libRegions=new Set(); /* 片庫地區可多選（2026-12-15 用戶要求）：空集合 = 全部地區，任一所選地區符合即顯示 */
-let libLang="all";
+let libLangs=new Set(); /* 片庫語言可多選（2026-12-15 用戶要求）：空集合 = 語言不限，任一所選語言符合即顯示 */
 let libRating=0;
 let libYear="all";
 function libCols(){return window.innerWidth<=520?2:(window.innerWidth<=1200?3:5);}
@@ -603,9 +603,16 @@ GENRES.forEach(g=>{
   genreChips.appendChild(b);
 });
 const libFilter=document.getElementById('libFilter');
-["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清），㩒落只顯示 793 部催淚榜單片 */
-  const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
-  b.onclick=()=>{libGenre=g;libShown=libCols()*5;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
+["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清）；類別可多選（2026-12-15），任一符合即顯示，再撳取消，㩒「全部」清除 */
+  const b=document.createElement('button');b.className='chip';b.textContent=g;b.dataset.libgenre=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
+  b.onclick=()=>{
+    if(g==="全部")libGenres.clear();
+    else if(libGenres.has(g))libGenres.delete(g);
+    else libGenres.add(g);
+    libShown=libCols()*5;
+    [...libFilter.children].forEach(c=>{const cv=c.dataset.libgenre;c.setAttribute('aria-pressed',(cv==="全部"?libGenres.size===0:libGenres.has(cv))?'true':'false');});
+    renderLib();
+  };
   libFilter.appendChild(b);
 });
 /* 片庫搜尋框：libQuery＋renderLib()，
@@ -679,21 +686,23 @@ function bindSingle(containerId,attr,cb){
     btn.setAttribute('aria-pressed','true');cb(btn.dataset[attr]);
   });
 }
-/* 地區多選（2026-12-15 用戶要求）：左側推薦同片庫共用同一套切換邏輯，
- * 例如同時揀美國、日本、中國，任一地區符合即算；撳「全部地區」清除所有選擇，
- * 冇揀任何地區時「全部地區」高亮。兩邊各自用獨立 Set，互不影響。 */
-function bindMultiRegion(containerId,attr,set,cb){
+/* 多選篩選（2026-12-15 用戶要求）：地區、語言左側推薦同片庫共用同一套切換邏輯，
+ * 例如同時揀美國、日本、中國，或者國語、日文、英文，任一符合即算；
+ * 再撳已選項目取消，撳「全部地區」／「語言不限」清除所有選擇，
+ * 冇揀任何項目時「全部」嗰粒高亮。兩邊各自用獨立 Set，互不影響。 */
+function bindMulti(containerId,attr,set,cb,allValue){
   const el=document.getElementById(containerId);
   if(!el)return;
+  const all=allValue||"全部";
   el.addEventListener('click',e=>{
     const btn=e.target.closest('button[data-'+attr+']');if(!btn)return;
     const v=btn.dataset[attr];
-    if(v==="全部")set.clear();
+    if(v===all)set.clear();
     else if(set.has(v))set.delete(v);
     else set.add(v);
     [...el.querySelectorAll('button[data-'+attr+']')].forEach(c=>{
       const cv=c.dataset[attr];
-      c.setAttribute('aria-pressed',(cv==="全部"?set.size===0:set.has(cv))?'true':'false');
+      c.setAttribute('aria-pressed',(cv===all?set.size===0:set.has(cv))?'true':'false');
     });
     cb();
   });
@@ -701,8 +710,8 @@ function bindMultiRegion(containerId,attr,set,cb){
 bindSingle('moodGrid','mood',v=>{state.mood=v;refreshRecs();});
 bindSingle('timeChips','time',v=>{state.time=+v;refreshRecs();});
 bindSingle('withChips','with',v=>{state.with=v;refreshRecs();});
-bindMultiRegion('regionChips','region',state.regions,()=>refreshRecs());
-bindSingle('langChips','lang',v=>{state.lang=v;refreshRecs();});
+bindMulti('regionChips','region',state.regions,()=>refreshRecs());
+bindMulti('langChips','lang',state.langs,()=>refreshRecs(),'all');
 bindSingle('ratingChips','rating',v=>{state.rating=+v;refreshRecs();});
 bindSingle('yearChips','year',v=>{state.year=v;refreshRecs();});
 
@@ -773,7 +782,7 @@ const MAIN_LANGS=new Set(["國語", "日文", "韓文", "英文", "法文", "德
 /* 地區、語言可以有多個值，用「 / 」連接（例如「美國 / 英國」）：拆開之後，任一等於所選即算符合。
  * 「其他地區」／「其他語言」指拆開後有任何一個值唔喺按鈕清單入面。 */
 function splitVals(s){ return (s||'').split(' / ').map(x=>x.trim()).filter(Boolean); }
-function langMatch(m){ if(state.lang==="all")return true; const vs=splitVals(m.lang); if(state.lang==="其他語言")return vs.length>0 && vs.some(v=>v!=="未知" && !MAIN_LANGS.has(v)); return vs.includes(state.lang); }
+function langMatch(m){ if(state.langs.size===0)return true; const vs=splitVals(m.lang); return [...state.langs].some(l=>l==="其他語言"?(vs.length>0 && vs.some(v=>v!=="未知" && !MAIN_LANGS.has(v))):vs.includes(l)); }
 function regionMatch(m){ if(state.regions.size===0)return true; const vs=splitVals(m.region); return [...state.regions].some(r=>r==="其他地區"?(vs.length>0 && vs.some(v=>v!=="未知" && !MAIN_REGIONS.has(v))):vs.includes(r)); }
 function lgbtqMatch(m){ return !state.lgbtq || m.lgbtq===true; }
 function cultMatch(m){ return !state.cult || m.cult===true; }
@@ -832,7 +841,7 @@ function scoreMovie(m){
 let shownIds=new Set();
 let shownSig='';
 let poolReset=false;
-function filterSig(){ return [state.mood,state.time,state.with,[...state.genres].sort().join(','),state.lang,[...state.regions].sort().join(','),state.rating,state.year,state.lgbtq,state.cult].join('|'); }
+function filterSig(){ return [state.mood,state.time,state.with,[...state.genres].sort().join(','),[...state.langs].sort().join(','),[...state.regions].sort().join(','),state.rating,state.year,state.lgbtq,state.cult].join('|'); }
 function getRecommendations(){
   if(!MOVIES.length)return [];
   const sig=filterSig();
@@ -1066,15 +1075,15 @@ function renderCards(){
     </article>`).join('');
   updateSavedPill();
 }
-/* 片庫語言篩選（2026-12-11 新增）：libLang 獨立於左邊主篩選 state.lang，用同一套
+/* 片庫語言篩選（2026-12-11 新增，2026-12-15 改多選）：libLangs 獨立於左邊主篩選 state.langs，用同一套
  * splitVals／MAIN_LANGS 邏輯，多值語言任一值符合即算；「其他語言」指唔喺按鈕清單入面嘅語言。
  * 搜尋（2026-12-11 修訂）：除咗片名／en／四個譯名，再對語言、地區、類別做比對，全部轉小寫先比，
  * 所以打「國語」會搵到國語片，打「香港」會搵到香港片，打「喜劇」會搵到喜劇片。 */
 function libList(){
-  let list= libGenre==="全部"?MOVIES:libGenre==="催淚"?MOVIES.filter(m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))):libGenre==="同性題材"?MOVIES.filter(m=>m.lgbtq===true):libGenre==="Cult 片"?MOVIES.filter(m=>m.cult===true):MOVIES.filter(m=>m.genres.includes(libGenre));
+  let list=MOVIES;
+  if(libGenres.size)list=list.filter(m=>[...libGenres].some(g=>g==="催淚"?(TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))):g==="同性題材"?m.lgbtq===true:g==="Cult 片"?m.cult===true:m.genres.includes(g)));
   if(libRegions.size)list=list.filter(m=>{ const vs=splitVals(m.region); return [...libRegions].some(r=>r==="其他地區"?vs.some(v=>v!=="未知" && !MAIN_REGIONS.has(v)):vs.includes(r)); });
-  if(libLang==="其他語言")list=list.filter(m=>splitVals(m.lang).some(v=>v!=="未知" && !MAIN_LANGS.has(v)));
-  else if(libLang!=="all")list=list.filter(m=>splitVals(m.lang).includes(libLang));
+  if(libLangs.size)list=list.filter(m=>{ const vs=splitVals(m.lang); return [...libLangs].some(l=>l==="其他語言"?vs.some(v=>v!=="未知" && !MAIN_LANGS.has(v)):vs.includes(l)); });
   if(libRating)list=list.filter(m=>ratingOk(m,libRating));
   if(libYear!=="all")list=list.filter(m=>yearOk(m,libYear));
   if(libQuery){
@@ -1099,14 +1108,8 @@ function libList(){
   }
   return list;
 }
-bindMultiRegion('libRegionFilter','libregion',libRegions,()=>{libShown=libCols()*5;renderLib();});
-const libLangFilter=document.getElementById('libLangFilter');
-if(libLangFilter){libLangFilter.addEventListener('click',e=>{
-  const btn=e.target.closest('button[data-liblang]');if(!btn)return;
-  libLang=btn.dataset.liblang;libShown=libCols()*5;
-  [...libLangFilter.querySelectorAll('[data-liblang]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
-  renderLib();
-});}
+bindMulti('libRegionFilter','libregion',libRegions,()=>{libShown=libCols()*5;renderLib();});
+bindMulti('libLangFilter','liblang',libLangs,()=>{libShown=libCols()*5;renderLib();},'all');
 const libRatingFilter=document.getElementById('libRatingFilter');
 if(libRatingFilter){libRatingFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
