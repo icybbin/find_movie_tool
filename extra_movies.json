@@ -6433,5 +6433,30 @@
   "src": "manual",
   "en": "Everyday Rebellion",
   "t_tw": "進擊的日常"
+ },
+ {
+  "id": 57779,
+  "title": "公民不服從",
+  "year": 2013,
+  "dur": 51,
+  "genres": [
+   "紀錄"
+  ],
+  "lang": "國語",
+  "region": "台灣",
+  "brain": 60,
+  "moods": [
+   "brain",
+   "heal"
+  ],
+  "with": [
+   "solo",
+   "friends"
+  ],
+  "color": "#57534e",
+  "desc": "由台灣導演陳育青執導，片長約 51 分鐘。以 2008 年 11 月陳雲林來台期間引發的衝突與爭議為起點（當時被部分人士稱為「紅色戒嚴」），記錄抗議者遭驅離、異議聲浪受壓制等現象。",
+  "src": "manual",
+  "en": "Civil Disobedience",
+  "t_tw": "公民不服從"
  }
 ]
