@@ -45,6 +45,7 @@ BASE = Path(__file__).resolve().parent
 MOVIES_PATH = BASE / "movies.json"
 INDEX_PATH = BASE / "index.html"
 README_PATH = BASE / "README.md"
+POSTERS_EXTRA_PATH = BASE / "posters_extra.json"
 MAX_SIZE = 26_000_000
 # 加海報嘅大小上限：GitHub 網頁上傳限 25 MB，留餘地
 POSTER_SIZE_CAP = 24_850_000
@@ -436,7 +437,16 @@ def fill_tmdb_posters(movies, added_ids, current_size):
     if budget <= 0:
         print(f"movies.json 已達海報大小上限（{current_size:,} 字節），跳過海報步驟。")
         return 0
-    targets = [m for m in movies if m.get("tconst") and not m.get("poster")]
+    # posters_extra.json 已有海報嘅片唔使再查、唔好重複寫入 movies.json
+    extra_ids = set()
+    try:
+        if POSTERS_EXTRA_PATH.exists():
+            extra_ids = {int(k) for k in json.loads(
+                POSTERS_EXTRA_PATH.read_text(encoding="utf-8"))}
+    except Exception:
+        extra_ids = set()
+    targets = [m for m in movies if m.get("tconst") and not m.get("poster")
+               and m["id"] not in extra_ids]
     targets.sort(key=lambda m: (m["id"] not in added_ids, -(m.get("votes") or 0)))
     targets = targets[:TMDB_QUERY_CAP]
     if not targets:
