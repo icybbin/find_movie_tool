@@ -160,7 +160,7 @@ python3 -m http.server 8000
 <img width="300" alt="image" src="https://github.com/user-attachments/assets/896527b1-5eea-4aed-a1b8-7761488bda3e" />
 
 3. 手機版主頁面（3）
-<img width="300" alt="image" src="https://github.com/user-attachments/assets/13fa1a6e-1c0e-4741-bbb1-239cece24098" />
+<img width="920" height="2048" alt="image" src="https://github.com/user-attachments/assets/97e58974-f808-4e4d-bd81-a6e91fca0cc1" />
 
 4. 手機版片名港譯設置
 <img width="300" alt="image" src="https://github.com/user-attachments/assets/ebd12158-b4a4-4a2e-ad4a-4e7f2236d9be" />
