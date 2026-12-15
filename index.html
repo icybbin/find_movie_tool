@@ -1057,7 +1057,7 @@ function renderCards(){
   document.getElementById('emptyState').style.display=recs.length?'none':'block';
   const labels=["今晚首選","第二選擇","第三選擇","第四選擇","第五選擇","驚喜之選"];
   cards.innerHTML=recs.map((m,i)=>`
-    <article class="card">
+    <article class="card" data-movie-id="${m.id}">
       <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
         ${m.poster?`<img class="poster-img" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()">`:''}
         <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score"><span class="yr">${m.year}</span><span class="dot"> · </span><span class="dur">${m.dur} 分鐘</span></span></div>
@@ -1174,7 +1174,8 @@ window.openDetail=function(id,fromRec){
   window._detailId=id; window._detailFromRec=fromRec;
   /* 簡介來源標籤：用戶提供／手動新增嘅簡介唔加標籤；民間檔案館、TIDF、方格子標返正確來源，
    * 唔好一律寫 TMDB。已知來源要排喺佔位判定之前，因為有真簡介以年份開頭。 */
-  const descSrc = (m.curated||m.ds==='user'||m.src==='manual') ? ''
+  const descSrc = m.ds==='tmdb' ? 'TMDB'
+    : (m.curated||m.ds==='user'||m.src==='manual') ? ''
     : m.ds==='wiki' ? 'Wikipedia'
     : (m.ds==='minjian'||m.src==='minjian') ? '民間檔案館'
     : (m.ds==='tidf'||m.src==='tidf') ? '台灣國際紀錄片影展'
@@ -1333,6 +1334,28 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
 }).then(()=>{
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   renderCards();renderLib();
+  /* 補充劇情簡介分片（可選，首屏後閒置時載入，唔拖慢首屏）：
+   * synopses_extra_1..4.json 格式 {"片庫id":"簡介…"}，係 TMDB translations
+   * 補入（中文優先 zh-HK＞zh-TW＞zh-CN 轉繁，冇中文用英文）。
+   * 只填佔位簡介，唔覆蓋精選／用戶供／民間檔案館等已有真簡介；
+   * 載入後只更新簡介文字，唔重抽推薦。冇檔案或者失敗就照常。 */
+  const loadSynExtra=()=>{
+    const byId=new Map(MOVIES.map(m=>[m.id,m]));
+    Promise.all([1,2,3,4].map(i=>fetch('synopses_extra_'+i+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
+    .then(shards=>{
+      let changed=0;
+      shards.forEach(sh=>{ if(!sh||typeof sh!=='object')return;
+        Object.keys(sh).forEach(k=>{ const m=byId.get(+k);
+          if(m && sh[k] && /^\d{4}年/.test(m.desc||'') && (m.desc||'').length<=60 && !m.curated && m.ds!=='user' && !['manual','minjian','tidf','vocus'].includes(m.src)){
+            m.desc=sh[k]; m.ds='tmdb'; changed++;
+            document.querySelectorAll('[data-movie-id="'+m.id+'"] .desc').forEach(el=>{el.textContent=m.desc;});
+          }});
+      });
+      if(changed)renderLib();
+    }).catch(()=>{});
+  };
+  if('requestIdleCallback' in window)requestIdleCallback(loadSynExtra,{timeout:3000});
+  else setTimeout(loadSynExtra,800);
 }).catch(err=>{
   document.getElementById('cards').innerHTML='<div class="empty">片庫載入失敗（網絡唔穩陣）。<br><button class="chip chip-accent" style="margin-top:10px" onclick="location.reload()">再試一次</button></div>';
 });
