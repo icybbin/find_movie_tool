@@ -1263,6 +1263,19 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
     .then(list=>{ if(Array.isArray(list))TEARJERKERS=new Set(list.map(String)); });
     })
     .then(()=>{
+  /* 補充海報（可選）：posters_extra.json 格式 {"片庫id":"/TMDB poster_path"}，
+   * 係 TMDB 官方 API 按 IMDb 編號查到嘅官方海報，因 movies.json 已貼近
+   * 25 MB 上限而分開存放；只補原本冇海報嘅戲，之後自訂海報仍優先覆蓋。 */
+  return fetch('posters_extra.json',{cache:'no-cache'})
+    .then(r=>r.ok?r.json():{})
+    .catch(()=>({}))
+    .then(extra=>{
+      if(extra&&typeof extra==='object'){
+        MOVIES.forEach(m=>{ if(!m.poster&&extra[m.id])m.poster=extra[m.id]; });
+      }
+    });
+    })
+    .then(()=>{
   /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
    * 或者 {"片名 (年份)":"https://…"}，片名可用主片名／英文名／中港台譯名。
    * 有自訂海報嘅戲優先顯示嗰張，每月自動更新唔會覆蓋呢個檔案。冇呢個檔案就照常。 */
