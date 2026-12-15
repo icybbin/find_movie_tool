@@ -148,8 +148,9 @@
   .empty{border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted);background:var(--surface)}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
-  /* 回到頂部（2026-12-15 用戶要求）：片庫載入太多後碌返上去好麻煩，
-     碌過一版先喺右下角浮出，撳一下平滑返頂；safe-area 同 toast 一致 */
+  /* 回到頂部（2026-12-15 用戶要求）：片庫載入太多後碌返上去好麻煩；
+     智能顯示——向下滑收起唔阻住睇片，向上滑先喺右下角浮出，
+     撳一下平滑返頂；safe-area 同 toast 一致 */
   .back-top{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:25;width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s;display:grid;place-items:center}
   .back-top.show{opacity:1;pointer-events:auto;transform:none}
   .back-top:active{transform:scale(.96)}
@@ -1147,12 +1148,37 @@ function renderLib(){
 }
 function updateSavedPill(){document.getElementById('savedPill').textContent=`今晚清單 · ${saved.size} 部`;}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
-/* 回到頂部：碌過 600px 先浮出右下角按鈕，撳一下平滑返頂 */
+/* 回到頂部（智能顯示）：碌過 600px 之後，向下滑收起、向上滑先浮出；
+   8px 門檻避免手指微震令按鈕閃爍；撳掣返頂期間保持收起，
+   用戶中途自己碌（wheel／touch）就即刻交返控制權俾方向判斷 */
 (function(){
   const btn=document.getElementById('backTop'); if(!btn)return;
-  const toggle=()=>btn.classList.toggle('show',window.scrollY>600);
-  window.addEventListener('scroll',toggle,{passive:true}); toggle();
-  btn.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+  let lastY=Math.max(0,window.scrollY), ticking=false, returning=false;
+  const onScroll=()=>{
+    ticking=false;
+    const y=Math.max(0,window.scrollY);
+    if(returning){
+      btn.classList.remove('show');
+      if(y<10||y>lastY+8)returning=false;
+      lastY=y; return;
+    }
+    if(y<=600)btn.classList.remove('show');
+    else if(y<lastY-8)btn.classList.add('show');
+    else if(y>lastY+8)btn.classList.remove('show');
+    if(Math.abs(y-lastY)>8||y<=600)lastY=y;
+  };
+  window.addEventListener('scroll',()=>{
+    if(!ticking){ticking=true;requestAnimationFrame(onScroll);}
+  },{passive:true});
+  const interrupt=()=>{if(returning){returning=false;lastY=Math.max(0,window.scrollY);}};
+  window.addEventListener('wheel',interrupt,{passive:true});
+  window.addEventListener('touchstart',interrupt,{passive:true});
+  window.addEventListener('keydown',interrupt);
+  btn.onclick=()=>{
+    returning=true;
+    btn.classList.remove('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
 })();
 window.toggleSave=function(id,btn){
   if(saved.has(id)){saved.delete(id);showToast('已從今晚清單移除')}else{saved.add(id);showToast('已加入今晚清單，慢慢揀')}
