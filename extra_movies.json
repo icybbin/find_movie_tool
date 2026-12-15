@@ -6629,5 +6629,55 @@
   "src": "manual",
   "en": "Vanished Archives",
   "t_hk": "消失的檔案"
+ },
+ {
+  "id": 57787,
+  "title": "香港的自由之戰（上）",
+  "year": 2022,
+  "dur": 59,
+  "genres": [
+   "紀錄"
+  ],
+  "lang": "英文 / 廣東話",
+  "region": "香港",
+  "brain": 60,
+  "moods": [
+   "brain",
+   "heal"
+  ],
+  "with": [
+   "solo",
+   "friends"
+  ],
+  "color": "#57534e",
+  "desc": "記錄 2019 年香港《逃犯條例》修訂草案引發社會憂慮後，四名年輕抗議者在對當局日漸失望與街頭對峙升溫下，如何從參與和平遊行逐步陷入難以抽身的暴力循環。",
+  "src": "manual",
+  "en": "Hong Kong's Fight for Freedom: Anger Unleashed",
+  "t_hk": "香港的自由之戰（上）"
+ },
+ {
+  "id": 57788,
+  "title": "香港的自由之戰（下）",
+  "year": 2022,
+  "dur": 59,
+  "genres": [
+   "紀錄"
+  ],
+  "lang": "英文 / 廣東話",
+  "region": "香港",
+  "brain": 60,
+  "moods": [
+   "brain",
+   "heal"
+  ],
+  "with": [
+   "solo",
+   "friends"
+  ],
+  "color": "#57534e",
+  "desc": "聚焦 2019 年 10 月後衝突白熱化、警方執法升級及家庭關係撕裂的困境，記錄受訪青年經歷大學校園包圍戰，並見證香港政治與社會面貌被徹底改變的轉折。",
+  "src": "manual",
+  "en": "Hong Kong's Fight for Freedom: Deadly Response",
+  "t_hk": "香港的自由之戰（下）"
  }
 ]
