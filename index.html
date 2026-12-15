@@ -572,6 +572,8 @@
  * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
 let MOVIES=[];
 let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片庫 id），「想喊一場」大幅加權 */
+let EROTIC=new Set(); /* 情色片（erotic_ids.json，片庫 id；TMDB softcore 關鍵字核對，2026-12-15 用戶指示）：唔搜尋唔出現喺推薦，片庫瀏覽排最後，搜尋先搵得到 */
+function isErotic(m){ return EROTIC.has(m.id) || m.genres.includes('情色') || m.genres.includes('成人'); }
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
 let state={mood:"relax",time:120,with:"solo",genres:new Set(),lang:"all",region:"全部",rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
@@ -791,6 +793,7 @@ function scoreMovie(m){
    * （用戶 2026-12-12 指示）；片庫搜尋同篩選唔受影響，照樣搵得到。 */
   if(/音樂會|演奏會|獨奏會|棟篤笑|脫口秀|演唱會|歌舞|L\.O\.V\.E in F\.R\.A\.M\.E\.S|雲南映象/.test(m.title))s-=45;
   if(m.genres.includes('音樂'))s-=20; /* 音樂題材往後擺，唔霸推薦頭位 */
+  if(isErotic(m))s-=1000; /* 情色片唔入推薦（候選池已剔除，呢度係雙重保險） */
   /* 稍微減少首頁推薦動畫片同中國片機率（用戶 2026-12-14 指示）：輕微扣 1 分
    * （模擬顯示扣 8 分會令兩類片完全消失，扣 1 分比例約由 28%/36% 降至 18%/23%）；
    * 用戶主動揀動畫類別或中國地區時唔扣。 */
@@ -822,7 +825,7 @@ function getRecommendations(){
      * 碌完 793 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
      * （先放類別、再放時間、再放題材、最後放語言／地區），但永遠唔出榜單以外嘅片。 */
     const isTear=m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id));
-    const all=MOVIES.filter(isTear);
+    const all=MOVIES.filter(m=>isTear(m)&&!isErotic(m));
     const genreOk=m=>state.genres.size===0||m.genres.some(g=>state.genres.has(g));
     const stages=[
       all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m) && genreOk(m)),
@@ -834,7 +837,7 @@ function getRecommendations(){
     ];
     pool=stages.find(p=>p.length>=6)||all;
   } else {
-    pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m));
+    pool=MOVIES.filter(m=>!isErotic(m) && m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m));
     if(state.genres.size>0){
       const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
       if(filtered.length>=6)pool=filtered;
@@ -845,8 +848,8 @@ function getRecommendations(){
     } else if(state.mood==='relax'){
       const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
     }
-    if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 唔夠 6 部先放寬時間 */
-    if(pool.length<6) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 再唔夠先放寬評分／年份，保證出到 6 部 */
+    if(pool.length<6) pool=MOVIES.filter(m=>!isErotic(m) && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 唔夠 6 部先放寬時間 */
+    if(pool.length<6) pool=MOVIES.filter(m=>!isErotic(m) && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 再唔夠先放寬評分／年份，保證出到 6 部；情色片永遠唔放寬入推薦 */
   }
   const fresh=pool.filter(m=>!shownIds.has(m.id));
   /* 換一批唔重複：未推過嘅夠 6 部就只喺未推過入面揀；剩返 1–5 部未推過時，
@@ -1071,6 +1074,10 @@ function libList(){
       return 2;
     };
     list=list.slice().sort((a,b)=>rank(a)-rank(b)||(b.votes||0)-(a.votes||0));
+  } else {
+    /* 冇搜尋字（按類別／地區／語言瀏覽）：情色片排最後（2026-12-15 用戶指示），
+     * 其餘維持片庫原有次序（stable sort）；打字搜尋先按相關度正常出現。 */
+    list=list.slice().sort((a,b)=>(isErotic(a)?1:0)-(isErotic(b)?1:0));
   }
   return list;
 }
@@ -1261,6 +1268,14 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
     .then(r=>r.ok?r.json():[])
     .catch(()=>[])
     .then(list=>{ if(Array.isArray(list))TEARJERKERS=new Set(list.map(String)); });
+    })
+    .then(()=>{
+  /* 情色片清單（可選）：erotic_ids.json 係片庫 id 陣列（TMDB softcore 關鍵字核對）；
+   * 載入失敗就照常，唔影響主功能。 */
+  return fetch('erotic_ids.json',{cache:'no-cache'})
+    .then(r=>r.ok?r.json():[])
+    .catch(()=>[])
+    .then(list=>{ if(Array.isArray(list))EROTIC=new Set(list); });
     })
     .then(()=>{
   /* 補充海報（可選）：posters_extra.json 格式 {"片庫id":"/TMDB poster_path"}，
