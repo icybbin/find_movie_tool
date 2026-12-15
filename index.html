@@ -193,7 +193,18 @@
     .score .yr,.score .dur{display:block}
     .chips .chip-break{display:none}
   }
-  @media(max-width:520px){.lib-grid{grid-template-columns:minmax(0,1fr)}.mood-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){
+    /* 手機片庫每行2張（2026-12-15 用戶要求試2或3個）：3張時每張得約105px闊，
+       片名同簡介會逼到好窄；2張每張約160-195px，海報用2:3直框，
+       同一般戲院海報比例接近，唔使好似之前一張闊框咁上下裁走一大截 */
+    .lib-grid{grid-template-columns:repeat(2,calc((100% - 10px)/2));gap:10px}
+    .mini{padding:9px;border-radius:12px}
+    .mini-poster-wrap{height:auto;flex:0 0 auto;aspect-ratio:2/3;margin-bottom:8px}
+    .mini b{font-size:14px}
+    .mini span{font-size:11px;line-height:1.45}
+    .mini p{font-size:12px;line-height:1.5;-webkit-line-clamp:4;margin-top:6px}
+    .mood-grid{grid-template-columns:1fr 1fr}
+  }
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#141414">
@@ -571,8 +582,8 @@ let libRegion="全部";
 let libLang="all";
 let libRating=0;
 let libYear="all";
-function libCols(){return window.innerWidth<=520?1:(window.innerWidth<=1200?3:5);}
-let libShown=libCols()*5; /* 每行5個(桌面)時顯示25部,唔空位;手機3個時15部 */
+function libCols(){return window.innerWidth<=520?2:(window.innerWidth<=1200?3:5);}
+let libShown=libCols()*5; /* 每行5個(桌面)顯示25部,唔空位;平板3個15部;手機2個10部 */
 let libQuery="";
 /* 標題模式（2026-12-14 用戶要求）：港譯／英文一鍵切換，選擇記喺 localStorage */
 let titleMode='hk';
