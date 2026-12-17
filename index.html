@@ -584,6 +584,25 @@ let MOVIES=[];
 let TEARJERKERS=new Set(); /* 催淚榜單片（tearjerkers.json，tconst／片庫 id），「想喊一場」大幅加權 */
 let EROTIC=new Set(); /* 情色片（erotic_ids.json，片庫 id；TMDB softcore 關鍵字核對，2026-12-15 用戶指示）：唔搜尋唔出現喺推薦，片庫瀏覽排最後，搜尋先搵得到 */
 function isErotic(m){ return EROTIC.has(m.id) || m.genres.includes('情色') || m.genres.includes('成人'); }
+/* 推薦資格（2026-12-17 用戶指示）：動畫多為粉絲向，除非用戶主動勾選「動畫」類別，
+ * 否則所有推薦路徑（首頁／換一批／驚喜之選／想喊一場）完全唔出現動畫；
+ * 片庫瀏覽同搜尋唔受影響。情色片同樣永遠唔入推薦。 */
+function recEligible(m){ return !isErotic(m) && (state.genres.has('動畫') || !m.genres.includes('動畫')); }
+function isCn(m){ return splitVals(m.region).includes('中國'); }
+function isCnOld(m){ return isCn(m) && m.year<2010; } /* 「中國老片」定義：地區含中國、2010 年前 */
+/* 心情訊號（2026-12-17 用戶指示）：放鬆／大笑／療癒唔再只靠類別推導。
+ * mood_signals.json 係離線用簡介關鍵詞＋排除條件（黑色喜劇／悲喜劇／沉重題材／催淚榜單等）
+ * 預先分好嘅強／中兩級 id 清單；載入唔到就用下面 genre 後備規則。 */
+let MOOD_SIGNALS={};
+function moodTier(m,mood){
+  const strong=MOOD_SIGNALS[mood+'Strong'], mid=MOOD_SIGNALS[mood+'Mid'];
+  if(strong||mid){ if(strong&&strong.has(m.id))return 2; if(mid&&mid.has(m.id))return 1; return 0; }
+  const g=new Set(m.genres);
+  if(mood==='laugh')return (g.has('喜劇')&&!g.has('恐怖')&&!g.has('戰爭'))?1:0;
+  if(mood==='relax')return (m.brain<=40&&['喜劇','家庭','音樂','冒險','奇幻'].some(x=>g.has(x))&&!['恐怖','犯罪','戰爭','懸疑'].some(x=>g.has(x)))?1:0;
+  if(mood==='heal')return ((g.has('家庭')||g.has('音樂'))&&!['恐怖','戰爭','犯罪','懸疑','動作'].some(x=>g.has(x)))?1:0;
+  return 0;
+}
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育"];
 let state={mood:"relax",time:120,with:"solo",genres:new Set(),langs:new Set(),regions:new Set(),rating:0,year:"all",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
@@ -815,7 +834,11 @@ function yearMatch(m){ return yearOk(m,state.year); }
  * 驗證：2,304 種心情 × 燒腦 × 同行者 × 類別 × 種子組合測試，頭 3 名再無 5 分以下電影。 */
 function scoreMovie(m){
   let s=0;
-  if(m.moods.includes(state.mood))s+=50;
+  if(['relax','laugh','heal'].includes(state.mood)){
+    /* 放鬆／大笑／療癒用關鍵詞訊號分級：強 +50、中 +32、唔入選 0 分
+     * （普通劇情唔再自動當療癒、黑色喜劇／悲喜劇唔當大笑、沉重片唔當放鬆） */
+    const t=moodTier(m,state.mood); s+= t===2?50:t===1?32:0;
+  } else if(m.moods.includes(state.mood))s+=50;
   /* 想喊一場：催淚榜單片大幅加權排前（榜單來源 List Obsession 300 部綜合催淚名單＋中文催淚片單，
    * 見 tearjerkers.json）；類別推算池（劇情／愛情／家庭、評分>=7）做後備，榜單片推完先輪到。 */
   if(state.mood==='cry' && (TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))))s+=200;
@@ -826,17 +849,21 @@ function scoreMovie(m){
   if(state.mood==='brain')s+= 60 - Math.abs(m.brain-85)*0.6;
   else if(state.mood==='relax')s+= 60 - Math.abs(m.brain-25)*0.6;
   if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
-  if(m.rating!=null)s+= (m.rating-6.5)*4;
+  if(m.rating!=null)s+= (m.rating-6.5)*4*((m.votes||0)/((m.votes||0)+500)); /* 評分按票數打折：1 人俾 10 分唔再霸頭位，票多嘅片幾乎唔受影響 */
   /* 音樂會／演奏會／棟篤笑／歌舞舞台等唔算嚴格意義電影，推薦時排後啲
    * （用戶 2026-12-12 指示）；片庫搜尋同篩選唔受影響，照樣搵得到。 */
   if(/音樂會|演奏會|獨奏會|棟篤笑|脫口秀|演唱會|歌舞|L\.O\.V\.E in F\.R\.A\.M\.E\.S|雲南映象/.test(m.title))s-=45;
   if(m.genres.includes('音樂'))s-=20; /* 音樂題材往後擺，唔霸推薦頭位 */
   if(isErotic(m))s-=1000; /* 情色片唔入推薦（候選池已剔除，呢度係雙重保險） */
-  /* 稍微減少首頁推薦動畫片同中國片機率（用戶 2026-12-14 指示）：輕微扣 1 分
-   * （模擬顯示扣 8 分會令兩類片完全消失，扣 1 分比例約由 28%/36% 降至 18%/23%）；
-   * 用戶主動揀動畫類別或中國地區時唔扣。 */
-  if(m.genres.includes('動畫') && !state.genres.has('動畫'))s-=1;
-  if(splitVals(m.region).includes('中國') && !state.regions.has('中國'))s-=1;
+  /* 動畫硬排除（2026-12-17 用戶指示）：候選池已剔除，呢度係雙重保險；
+   * 用戶主動勾選「動畫」類別先可以出現。 */
+  if(m.genres.includes('動畫') && !state.genres.has('動畫'))s-=1000;
+  /* 中國老片降權（2026-12-17 用戶指示）：中國片唔完全排除，按年代分級扣分，
+   * 越舊扣越多，2020 年後唔扣；用戶主動揀中國地區時唔扣。
+   * 另外每批 6 部上限：中國老片（2010 前）最多 1 部、中國片總數最多 2 部（見下面揀片）。 */
+  if(isCn(m) && !state.regions.has('中國')){
+    s-= m.year<1990?18 : m.year<2000?15 : m.year<2010?12 : m.year<2015?6 : m.year<2020?3 : 0;
+  }
   /* 隨機種子每次開頁唔同（2026-12-14 修正）：舊寫法係全體加同一常數再 %40，
    * 每部片 jitter 相對差幾乎唔變，頭位次次都係嗰幾部。改用 hash 混合 id 同 seed，
    * 每部片嘅隨機分每次開頁都重新洗牌。 */
@@ -863,7 +890,7 @@ function getRecommendations(){
      * 碌完 793 部之前唔出現非榜單片。其他篩選照樣約束；篩到唔夠 6 部就逐步放寬
      * （先放類別、再放時間、再放題材、最後放語言／地區），但永遠唔出榜單以外嘅片。 */
     const isTear=m=>TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id));
-    const all=MOVIES.filter(m=>isTear(m)&&!isErotic(m));
+    const all=MOVIES.filter(m=>isTear(m)&&recEligible(m)); /* 想喊一場都唔出動畫（除非勾選動畫類別） */
     const genreOk=m=>state.genres.size===0||m.genres.some(g=>state.genres.has(g));
     const stages=[
       all.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m) && genreOk(m)),
@@ -875,7 +902,7 @@ function getRecommendations(){
     ];
     pool=stages.find(p=>p.length>=6)||all;
   } else {
-    pool=MOVIES.filter(m=>!isErotic(m) && m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m));
+    pool=MOVIES.filter(m=>recEligible(m) && m.dur<=state.time && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m));
     if(state.genres.size>0){
       const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
       if(filtered.length>=6)pool=filtered;
@@ -886,8 +913,17 @@ function getRecommendations(){
     } else if(state.mood==='relax'){
       const f=pool.filter(m=>m.brain<=40); if(f.length>=6)pool=f;
     }
-    if(pool.length<6) pool=MOVIES.filter(m=>!isErotic(m) && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 唔夠 6 部先放寬時間 */
-    if(pool.length<6) pool=MOVIES.filter(m=>!isErotic(m) && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m)); /* 再唔夠先放寬評分／年份，保證出到 6 部；情色片永遠唔放寬入推薦 */
+    /* 心情池收窄（2026-12-17）：放鬆／大笑／療癒只喺訊號入選（強／中級）入面揀，
+     * 唔夠 6 部先維持原池（例如同時揀咗好窄嘅類別／地區時唔會出唔到片）。 */
+    const refineMood=p=>{
+      if(!['relax','laugh','heal'].includes(state.mood))return p;
+      const f=p.filter(m=>moodTier(m,state.mood)>=1);
+      return f.length>=6?f:p;
+    };
+    pool=refineMood(pool);
+    if(pool.length<6) pool=refineMood(MOVIES.filter(m=>recEligible(m) && langMatch(m) && regionMatch(m) && ratingMatch(m) && yearMatch(m) && lgbtqMatch(m) && cultMatch(m))); /* 唔夠 6 部先放寬時間 */
+    if(pool.length<6) pool=refineMood(MOVIES.filter(m=>recEligible(m) && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m))); /* 再唔夠先放寬評分／年份 */
+    if(pool.length<6) pool=MOVIES.filter(m=>recEligible(m)); /* 極端篩選下放寬全部，保證出到 6 部；動畫／情色永遠唔放寬入推薦 */
   }
   const fresh=pool.filter(m=>!shownIds.has(m.id));
   /* 換一批唔重複：未推過嘅夠 6 部就只喺未推過入面揀；剩返 1–5 部未推過時，
@@ -904,14 +940,27 @@ function getRecommendations(){
   /* 首頁隨機性（2026-12-14 用戶指示）：前五部唔再固定攞頭 5 名，改由頭 40 名
    * （分數接近、都啱心情／時間／燒腦）入面隨機抽 5 部，再按分數排標籤次序，
    * 每次打開都唔同。推完一圈補位（exhaustedFill）時維持頭 5 名，保證未推過嘅優先。 */
+  /* 多樣性上限（2026-12-17 用戶指示）：未揀中國地區時，每批中國老片最多 1 部、
+   * 中國片總數最多 2 部，避免同一批俾中國老片佔太多；揀咗中國就唔限。
+   * 候選全部俾上限擋住時先放寬上限，保證出到 5 部。 */
+  const cnCapOk=(m,picked)=>{
+    if(state.regions.has('中國'))return true;
+    if(isCnOld(m)&&picked.some(p=>isCnOld(p)))return false;
+    if(isCn(m)&&picked.filter(p=>isCn(p)).length>=2)return false;
+    return true;
+  };
   let top;
   if(exhaustedFill||ranked.length<=5){
-    top=ranked.slice(0,5).map(x=>x.m);
+    top=[];
+    for(const x of ranked){ if(top.length>=5)break; if(cnCapOk(x.m,top))top.push(x.m); }
+    if(top.length<5)for(const x of ranked){ if(top.length>=5)break; if(!top.includes(x.m))top.push(x.m); }
   } else {
     const cand=ranked.slice(0,40).slice();
     const picked=[];
     while(picked.length<5&&cand.length){
-      picked.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
+      const okIdx=cand.map((x,i)=>i).filter(i=>cnCapOk(cand[i].m,picked.map(p=>p.m)));
+      const idx=okIdx.length?okIdx[Math.floor(Math.random()*okIdx.length)]:Math.floor(Math.random()*cand.length);
+      picked.push(cand.splice(idx,1)[0]);
     }
     top=picked.sort((a,b)=>b.s-a.s).map(x=>x.m);
   }
@@ -921,12 +970,12 @@ function getRecommendations(){
   const topIds=new Set(top.map(m=>m.id));
   const minTopVotes=Math.min(...top.map(m=>m.votes||0));
   const shrink=m=>{const v=m.votes||0;return 7.0+(m.rating-7.0)*(v/(v+1000));}; /* 票愈少，高分愈打折，免得 1,000 人 10 分霸住驚喜位 */
-  const pickSurprise=minVotes=>ranked.filter(x=>!topIds.has(x.m.id) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)>=minVotes && (x.m.votes||0)<5000 && (x.m.votes||0)<minTopVotes)
+  const pickSurprise=minVotes=>ranked.filter(x=>!topIds.has(x.m.id) && cnCapOk(x.m,top) && x.m.rating!=null && x.m.rating>=7.5 && (x.m.votes||0)>=minVotes && (x.m.votes||0)<5000 && (x.m.votes||0)<minTopVotes)
     .sort((a,b)=>(b.s+(shrink(b.m)-7.5)*10)-(a.s+(shrink(a.m)-7.5)*10)).slice(0,20);
   let surprisePool=pickSurprise(300);
   if(!surprisePool.length)surprisePool=pickSurprise(50);
   const surprise=surprisePool.length?surprisePool[Math.floor(Math.random()*surprisePool.length)]:null;
-  const sixth=surprise?surprise.m:ranked.find(x=>!topIds.has(x.m.id)).m;
+  const sixth=surprise?surprise.m:(ranked.find(x=>!topIds.has(x.m.id)&&cnCapOk(x.m,top))||ranked.find(x=>!topIds.has(x.m.id))).m;
   sixth._isSurprise=!!surprise;
   top.push(sixth);
   if(exhaustedFill)shownIds.clear(); /* 推完一圈，呢批開始計新一圈 */
@@ -1331,7 +1380,11 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
   return fetch('tearjerkers.json',{cache:'no-cache'})
     .then(r=>r.ok?r.json():[])
     .catch(()=>[])
-    .then(list=>{ if(Array.isArray(list))TEARJERKERS=new Set(list.map(String)); });
+    .then(list=>{ if(Array.isArray(list))TEARJERKERS=new Set(list.map(String)); })
+    .then(()=>fetch('mood_signals.json',{cache:'no-cache'})
+      .then(r=>r.ok?r.json():{})
+      .catch(()=>({}))
+      .then(sig=>{ if(sig&&typeof sig==='object')Object.keys(sig).forEach(k=>{ if(Array.isArray(sig[k]))MOOD_SIGNALS[k]=new Set(sig[k]); }); }));
     })
     .then(()=>{
   /* 情色片清單（可選）：erotic_ids.json 係片庫 id 陣列（TMDB softcore 關鍵字核對）；
