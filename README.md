@@ -136,7 +136,7 @@ python3 -m http.server 8000
 
 ## 視覺效果
 1. 電腦版主頁面（1）
-<img alt="image" src="https://github.com/user-attachments/assets/470ec8e1-77cc-4b02-9bce-6cfd21a6ef1a" />
+<img width="1154" height="695" alt="image" src="https://github.com/user-attachments/assets/55f78213-1461-475d-a4de-9c92e3d5af1b" />
 
 2. 電腦版主頁面（2）
 <img alt="image" src="https://github.com/user-attachments/assets/0a86dd22-0bd5-4d45-aacc-218f76cf3348" />
