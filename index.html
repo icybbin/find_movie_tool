@@ -632,7 +632,7 @@ GENRES.forEach(g=>{
   genreChips.appendChild(b);
 });
 const libFilter=document.getElementById('libFilter');
-["全部",...GENRES,"催淚","同性題材","Cult 片"].forEach(g=>{ /* 「催淚」屬片庫類別行（2026-12-14 用戶澄清）；類別可多選（2026-12-15），任一符合即顯示，再撳取消，㩒「全部」清除 */
+["全部",...GENRES,"感人","同性題材","Cult 片"].forEach(g=>{ /* 「感人」屬片庫類別行（2026-12-17 用戶改名，原「催淚」榜單792部）；類別可多選（2026-12-15），任一符合即顯示，再撳取消，㩒「全部」清除 */
   const b=document.createElement('button');b.className='chip';b.textContent=g;b.dataset.libgenre=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
   b.onclick=()=>{
     if(g==="全部")libGenres.clear();
@@ -1140,7 +1140,7 @@ function renderCards(){
  * 所以打「國語」會搵到國語片，打「香港」會搵到香港片，打「喜劇」會搵到喜劇片。 */
 function libList(){
   let list=MOVIES;
-  if(libGenres.size)list=list.filter(m=>[...libGenres].some(g=>g==="催淚"?(TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))):g==="同性題材"?m.lgbtq===true:g==="Cult 片"?m.cult===true:m.genres.includes(g)));
+  if(libGenres.size)list=list.filter(m=>[...libGenres].some(g=>g==="感人"?(TEARJERKERS.has(m.tconst)||TEARJERKERS.has(String(m.id))):g==="同性題材"?m.lgbtq===true:g==="Cult 片"?m.cult===true:m.genres.includes(g)));
   if(libRegions.size)list=list.filter(m=>{ const vs=splitVals(m.region); return [...libRegions].some(r=>r==="其他地區"?vs.some(v=>v!=="未知" && !MAIN_REGIONS.has(v)):vs.includes(r)); });
   if(libLangs.size)list=list.filter(m=>{ const vs=splitVals(m.lang); return [...libLangs].some(l=>l==="其他語言"?vs.some(v=>v!=="未知" && !MAIN_LANGS.has(v)):vs.includes(l)); });
   if(libRating)list=list.filter(m=>ratingOk(m,libRating));
