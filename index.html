@@ -586,8 +586,11 @@ let EROTIC=new Set(); /* 情色片（erotic_ids.json，片庫 id；TMDB softcore
 function isErotic(m){ return EROTIC.has(m.id) || m.genres.includes('情色') || m.genres.includes('成人'); }
 /* 推薦資格（2026-12-17 用戶指示）：動畫多為粉絲向，除非用戶主動勾選「動畫」類別，
  * 否則所有推薦路徑（首頁／換一批／驚喜之選／想喊一場）完全唔出現動畫；
- * 片庫瀏覽同搜尋唔受影響。情色片同樣永遠唔入推薦。 */
-function recEligible(m){ return !isErotic(m) && (state.genres.has('動畫') || !m.genres.includes('動畫')); }
+ * 片庫瀏覽同搜尋唔受影響。情色片同樣永遠唔入推薦。
+ * 低分片（2026-12-17 用戶指示，3.8 分片曾排療癒首選）：有評分而且低於 6.0 分
+ * 完全唔入任何推薦（包括想喊一場／驚喜之選／放寬篩選嘅後備池），片庫搜尋照搵到；
+ * 無評分片唔硬排除（新片／冷門片未必有分），只喺計分降權，避免誤殺。 */
+function recEligible(m){ return !isErotic(m) && (state.genres.has('動畫') || !m.genres.includes('動畫')) && (m.rating==null || m.rating>=6.0); }
 function isCn(m){ return splitVals(m.region).includes('中國'); }
 function isCnOld(m){ return isCn(m) && m.year<2010; } /* 「中國老片」定義：地區含中國、2010 年前 */
 /* 心情訊號（2026-12-17 用戶指示）：放鬆／大笑／療癒唔再只靠類別推導。
@@ -849,12 +852,21 @@ function scoreMovie(m){
   if(state.mood==='brain')s+= 60 - Math.abs(m.brain-85)*0.6;
   else if(state.mood==='relax')s+= 60 - Math.abs(m.brain-25)*0.6;
   if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
-  if(m.rating!=null)s+= (m.rating-6.5)*4*((m.votes||0)/((m.votes||0)+500)); /* 評分按票數打折：1 人俾 10 分唔再霸頭位，票多嘅片幾乎唔受影響 */
+  /* 評分權重加強（2026-12-17）：舊版 (評分-6.5)x4 太弱，3.8 分只扣約 8 分，
+   * 俾療癒強級 +50 同隨機 jitter（0-39）完全壓過，仲排到首選。
+   * 新版：基本權重 x10；6.0-6.5 分再額外扣 (6.5-評分)x50，令低分片唔易霸首選；
+   * 兩項都按票數打折（票少嘅評分唔作準）；無評分降權 6 分但唔排除。 */
+  if(m.rating!=null){
+    const conf=(m.votes||0)/((m.votes||0)+500);
+    s+= (m.rating-6.5)*10*conf;
+    if(m.rating<6.5)s-= (6.5-m.rating)*50*conf;
+  } else s-=6;
   /* 音樂會／演奏會／棟篤笑／歌舞舞台等唔算嚴格意義電影，推薦時排後啲
    * （用戶 2026-12-12 指示）；片庫搜尋同篩選唔受影響，照樣搵得到。 */
   if(/音樂會|演奏會|獨奏會|棟篤笑|脫口秀|演唱會|歌舞|L\.O\.V\.E in F\.R\.A\.M\.E\.S|雲南映象/.test(m.title))s-=45;
   if(m.genres.includes('音樂'))s-=20; /* 音樂題材往後擺，唔霸推薦頭位 */
   if(isErotic(m))s-=1000; /* 情色片唔入推薦（候選池已剔除，呢度係雙重保險） */
+  if(m.rating!=null && m.rating<6.0)s-=1000; /* 低於 6.0 分唔入推薦（候選池已剔除，呢度係雙重保險） */
   /* 動畫硬排除（2026-12-17 用戶指示）：候選池已剔除，呢度係雙重保險；
    * 用戶主動勾選「動畫」類別先可以出現。 */
   if(m.genres.includes('動畫') && !state.genres.has('動畫'))s-=1000;
