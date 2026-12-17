@@ -44,7 +44,7 @@
   .hero{padding:28px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:end}
   .hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(36px,6vw,64px);line-height:.95;letter-spacing:-.02em;margin:0}
   .hero h1 em{font-style:normal;color:var(--accent)}
-  .hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:14px 0 0;max-width:760px;text-wrap:pretty}
+  .hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:14px 0 0;max-width:560px;text-wrap:pretty}
   .hero-tail{white-space:nowrap}
   .hero-stats{display:flex;gap:10px;flex-wrap:wrap}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;flex:1;min-width:110px}
@@ -172,6 +172,7 @@
     .hero h1 br{display:none}
     .hero p{font-size:13px;line-height:1.55;margin-top:8px;max-width:760px;text-wrap:wrap}
     .hero-tail{white-space:normal}
+    .hero-br{display:none}
     .hero-stats{gap:6px}
     .stat{padding:9px 11px;min-width:0}
     .stat b{font-size:17px}
@@ -234,7 +235,7 @@
   <section class="hero">
     <div>
       <h1>今晚<br>睇咩<em>好？</em></h1>
-      <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 6 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB、HKMDB 同豆瓣數據，涵蓋各地電影同獨立片，<span class="hero-tail">陪你度過漫漫長夜。</span></p>
+      <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，<br class="hero-br">揀 6 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB、<br class="hero-br">HKMDB 同豆瓣數據，涵蓋各地電影同獨立片，<span class="hero-tail">陪你度過漫漫長夜。</span></p>
     </div>
     <div class="hero-stats">
       <div class="stat"><b id="statCount">58,670</b><span>部電影</span></div>
