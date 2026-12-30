@@ -1203,8 +1203,8 @@ if(libYearFilter){libYearFilter.addEventListener('click',e=>{
 function renderLib(){
   const list=libList();
   const shown=list.slice(0,libShown);
-  document.getElementById('libCount').textContent=`${list.length.toLocaleString("en-US")} 部（顯示 ${shown.length.toLocaleString("en-US")} 部）`;
-  document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
+  document.getElementById('libCount').textContent=window.__fullLoaded?`${list.length.toLocaleString("en-US")} 部（顯示 ${shown.length.toLocaleString("en-US")} 部）`:'載入緊完整片庫…';
+  if(window.__fullLoaded)document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   document.getElementById('libGrid').innerHTML=shown.map(m=>`
     <button class="mini" onclick="openDetail(${m.id})">
       <div class="mini-top" style="background:${barColor(m)}"></div>${m.poster?`<div class="mini-poster-wrap"><img class="mini-poster" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.parentElement.remove()"></div>`:''}
@@ -1346,6 +1346,11 @@ if(titleModeEn)titleModeEn.onclick=()=>setTitleMode('en');
 document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料，首次載入需時少少…</div>';
 /* cache:'no-cache'：每次向伺服器驗證版本，有新版即用新版，冇變就用返快取，
  * 唔使再加 ?v= 或者強制重新整理先見到更新（GitHub Pages 預設快取 10 分鐘）。 */
+/* 首屏加速：先載入精選 starter.json 即刻出海報，
+ * 全片庫喺背景繼續載入，完成後自動換上完整資料。 */
+fetch('starter.json').then(r=>r.ok?r.json():[]).then(st=>{
+  if(Array.isArray(st)&&st.length&&!MOVIES.length){MOVIES=st;renderCards();renderLib();}
+}).catch(()=>{});
 (function loadMovies(n){return fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).catch(e=>{if(n<3)return new Promise(res=>setTimeout(res,1500*n)).then(()=>loadMovies(n+1));throw e;});})(1).then(data=>{
   MOVIES=data;
   /* 補充片庫（可選）：extra_movies.json 係民間檔案館等來源嘅補充電影陣列，
@@ -1450,7 +1455,7 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
     });
     });
 }).then(()=>{
-  document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
+  window.__fullLoaded=true;document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   renderCards();renderLib();
   /* 補充劇情簡介分片（可選，首屏後閒置時載入，唔拖慢首屏）：
    * synopses_extra_1..6.json 格式 {"片庫id":"簡介…"}，係 TMDB translations
