@@ -1005,6 +1005,12 @@ function posterUrl(m){
   if(!m.poster)return "";
   return m.poster.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+m.poster : m.poster;
 }
+/* 片庫小卡海報細一號（w185）：小卡顯示闊度細，唔使 w342，載入快好多；
+ * 推薦卡同詳情頁保持 w342。非 TMDB path（完整網址）照舊。 */
+function posterUrlSmall(m){
+  if(!m.poster)return "";
+  return m.poster.startsWith("/") ? "https://image.tmdb.org/t/p/w185"+m.poster : m.poster;
+}
 /* 片庫小卡頂部彩色 bar：無論有冇海報都顯示；color 太灰/冇就按 id 生成鮮明顏色 */
 function barColor(m){
   const dull=new Set(["#57534e","#3f3f46","#44403c","#334155","#475569","#111827","#1f2937","#374151","#4b5563","#6b7280","#78716c"]);
@@ -1207,7 +1213,7 @@ function renderLib(){
   if(window.__fullLoaded)document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   document.getElementById('libGrid').innerHTML=shown.map(m=>`
     <button class="mini" onclick="openDetail(${m.id})">
-      <div class="mini-top" style="background:${barColor(m)}"></div>${m.poster?`<div class="mini-poster-wrap"><img class="mini-poster" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.parentElement.remove()"></div>`:''}
+      <div class="mini-top" style="background:${barColor(m)}"></div>${m.poster?`<div class="mini-poster-wrap"><img class="mini-poster" src="${posterUrlSmall(m)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></div>`:''}
       <b>${displayTitle(m)}</b><span>${subYear(m)} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
       <p>${m.desc}</p>
     </button>`).join('') || '<div class="empty">搵唔到符合嘅電影，試吓改類別或者搜尋字。</div>';
