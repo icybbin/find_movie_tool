@@ -1005,11 +1005,12 @@ function posterUrl(m){
   if(!m.poster)return "";
   return m.poster.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+m.poster : m.poster;
 }
-/* 片庫小卡海報細一號（w185）：小卡顯示闊度細，唔使 w342，載入快好多；
- * 推薦卡同詳情頁保持 w342。非 TMDB path（完整網址）照舊。 */
-function posterUrlSmall(m){
-  if(!m.poster)return "";
-  return m.poster.startsWith("/") ? "https://image.tmdb.org/t/p/w185"+m.poster : m.poster;
+/* 片庫小卡海報 srcset：手機（≤520px，2 欄）用 w185 載得快，
+ * 電腦（5 欄，卡約 220px）用 w342 保持清晰；src 用 w342 做 fallback。
+ * 非 TMDB path（完整網址）唔加 srcset，照舊。 */
+function posterSrcset(m){
+  if(!m.poster||!m.poster.startsWith("/"))return "";
+  return ` srcset="https://image.tmdb.org/t/p/w185${m.poster} 185w, https://image.tmdb.org/t/p/w342${m.poster} 342w" sizes="(max-width:520px) 45vw, 220px"`;
 }
 /* 片庫小卡頂部彩色 bar：無論有冇海報都顯示；color 太灰/冇就按 id 生成鮮明顏色 */
 function barColor(m){
@@ -1213,7 +1214,7 @@ function renderLib(){
   if(window.__fullLoaded)document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   document.getElementById('libGrid').innerHTML=shown.map(m=>`
     <button class="mini" onclick="openDetail(${m.id})">
-      <div class="mini-top" style="background:${barColor(m)}"></div>${m.poster?`<div class="mini-poster-wrap"><img class="mini-poster" src="${posterUrlSmall(m)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></div>`:''}
+      <div class="mini-top" style="background:${barColor(m)}"></div>${m.poster?`<div class="mini-poster-wrap"><img class="mini-poster" src="${posterUrl(m)}"${posterSrcset(m)} alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></div>`:''}
       <b>${displayTitle(m)}</b><span>${subYear(m)} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
       <p>${m.desc}</p>
     </button>`).join('') || '<div class="empty">搵唔到符合嘅電影，試吓改類別或者搜尋字。</div>';
