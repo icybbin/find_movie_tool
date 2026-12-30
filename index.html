@@ -1282,7 +1282,7 @@ window.openDetail=function(id,fromRec){
   window._detailId=id; window._detailFromRec=fromRec;
   /* 簡介來源標籤：用戶提供／手動新增嘅簡介唔加標籤；民間檔案館、TIDF、方格子標返正確來源，
    * 唔好一律寫 TMDB。已知來源要排喺佔位判定之前，因為有真簡介以年份開頭。 */
-  const descSrc = m.ds==='tmdb' ? 'TMDB'
+  const descSrc = (m.ds==='tmdb'||m.ds==='tmdbfix') ? 'TMDB'
     : m.ds==='baike' ? '百度百科'
     : m.ds==='bangumi' ? 'Bangumi'
     : m.ds==='douban' ? '豆瓣'
@@ -1295,7 +1295,7 @@ window.openDetail=function(id,fromRec){
     : (m.ds==='tidf'||m.src==='tidf') ? '台灣國際紀錄片影展'
     : (m.ds==='vocus'||m.src==='vocus') ? '方格子反送中電影清單'
     : /^\d{4}年/.test(m.desc||'') ? '' : 'TMDB';
-  const descSrcNote = descSrc ? '（原文，略作截短）' : '';
+  const descSrcNote = (descSrc && m.ds!=='tmdbfix' && /[…⋯]$|\.\.\.$/.test((m.desc||'').trim())) ? '（原文，略作截短）' : (descSrc ? '（原文）' : '');
   document.getElementById('dialogContent').innerHTML=`
     <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
     ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#111">`:''}
@@ -1477,10 +1477,25 @@ document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫�
           }});
       });
       if(changed)renderLib();
+      /* 完整簡介修復（synopses_fix.json）：覆蓋截尾／佔位簡介，唔覆蓋受保護來源；
+       * 載入後即時更新推薦卡、片庫同開緊嘅詳情頁，唔重抽推薦。 */
+      return fetch('synopses_fix.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(fix=>{
+        if(!fix||typeof fix!=='object')return;
+        let fixed=0;
+        Object.keys(fix).forEach(k=>{ const m=byId.get(+k); const val=fix[k];
+          if(!m||!val||m.curated||['user','minjian','tidf','vocus'].includes(m.ds)||['manual','minjian','tidf','vocus'].includes(m.src))return;
+          if(!/[…⋯]$|\.\.\.$/.test((m.desc||'').trim()) && !/^\d{4}年.+片，(IMDb|豆瓣).+分/.test(m.desc||''))return;
+          m.desc=val; m.ds='tmdbfix'; fixed++;
+          document.querySelectorAll('[data-movie-id="'+m.id+'"] .desc').forEach(el=>{el.textContent=m.desc;});
+        });
+        if(fixed){renderLib();
+          const dlg=document.getElementById('detailDialog');
+          if(dlg&&dlg.open&&window._detailId!=null)openDetail(window._detailId,window._detailFromRec);
+        }
+      });
     }).catch(()=>{});
   };
-  if('requestIdleCallback' in window)requestIdleCallback(loadSynExtra,{timeout:3000});
-  else setTimeout(loadSynExtra,800);
+  loadSynExtra();
 }).catch(err=>{
   document.getElementById('cards').innerHTML='<div class="empty">片庫載入失敗（網絡唔穩陣）。<br><button class="chip chip-accent" style="margin-top:10px" onclick="location.reload()">再試一次</button></div>';
 });
