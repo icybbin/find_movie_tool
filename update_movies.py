@@ -14,7 +14,7 @@
    冇 key 就跳過海報步驟，照常更新。
 4. 更新 index.html 同 README.md 入面嘅總片數。
 
-安全機制：任何外部來源攞唔到、驗證失敗（總數減少、id 唔連續、JSON 無效）
+安全機制：任何外部來源攞唔到、驗證失敗（總數減少、id 重複或倒序、JSON 無效；id 有空缺屬正常，唔會因此停）
 或者 movies.json 超過 26 MB，就唔寫任何檔案，以非零狀態退出。
 冇新片、冇評分變化又冇新海報就唔改檔案。所有中文用 OpenCC s2hk 轉繁體。
 海報只接受官方戲院海報（TMDB／維基百科 infobox）；每月更新唔會用
@@ -578,8 +578,12 @@ def main():
     if new_total < old_total:
         fail("總數減少")
     ids = [m["id"] for m in movies]
-    if ids != list(range(1, new_total + 1)):
-        fail("id 唔連續")
+    # id 可以有空缺（合併重複條目刪走、預留俾未上線片），
+    # 只要求正整數、唔重複、嚴格遞增；新片 id 由 max+1 起，唔會撞。
+    if (any(not isinstance(i, int) or i <= 0 for i in ids)
+            or len(set(ids)) != len(ids)
+            or ids != sorted(ids)):
+        fail("id 重複、倒序或唔係正整數")
     payload = json.dumps(movies, ensure_ascii=False, separators=(",", ":"))
     size = len(payload.encode("utf-8"))
 
